@@ -13,6 +13,7 @@ import LatticeLoader from '@/components/reactbits/LatticeLoader';
 import AgentGate from '@/components/reactbits/AgentGate';
 import SourceStack from '@/components/reactbits/SourceStack';
 import PeekRating from '@/components/reactbits/PeekRating';
+import MetaBalls from '@/components/reactbits/MetaBalls';
 import { CareersSplitSection } from '@/components/CareersSplitSection';
 import { LogoSlider } from '@/components/vengeance/logo-slider';
 import { TeamRevealGrid } from '@/components/vengeance/team-reveal-grid';
@@ -23,6 +24,7 @@ import { SupabaseLogo } from '@/components/vengeance/supabase-logo';
 import { GithubLogo } from '@/components/vengeance/github-logo';
 import { APPLE_SPRING } from '@/components/SmoothScrollProvider';
 import { CLIANCE_PREVIEW_CATEGORIES, TEAM_ROSTER } from '@/content/siteData';
+import { useApp } from '@/contexts/AppContext';
 import { CLIANCE_LIVE_URL } from '@/lib/supabase';
 
 const STACK_LOGOS = [
@@ -47,6 +49,7 @@ const STACK_LOGOS = [
 ];
 
 export function HomePage() {
+  const { reducedMotion } = useApp();
   const [cat, setCat] = useState<'Editors' | 'Web Devs' | 'UI/UX'>('Web Devs');
   const sample = CLIANCE_PREVIEW_CATEGORIES.find((c) => c.category === cat) ?? CLIANCE_PREVIEW_CATEGORIES[0];
 
@@ -306,18 +309,44 @@ export function HomePage() {
         />
       </div>
 
-      {/* 7. CLEAN 1-LINE PRICING TEASER */}
-      <section className="mx-auto max-w-4xl px-4 py-28 text-center sm:px-6 md:py-36">
-        <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold tracking-[-0.03em] text-[#09090B]">
-          Start free. Pro is ₹399/mo billed annually.
-        </h2>
-        <div className="mt-6 flex items-center justify-center gap-6">
-          <Link to="/pricing" className="rounded-full bg-[#09090B] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#18181B]">
-            View pricing
-          </Link>
-          <Link to="/contact" className="inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline">
-            Contact sales <ChevronRight className="h-4 w-4" />
-          </Link>
+      {/* 7. CLEAN 1-LINE PRICING TEASER WITH QUIET TOPOGRAPHIC METABALLS */}
+      <section className="relative overflow-hidden bg-white py-28 sm:px-6 md:py-36">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-65"
+        >
+          <MetaBalls
+            variant="contour"
+            motion="drift"
+            color="#D4D4D8"
+            cursorBallColor="#2563EB"
+            speed={0.2}
+            animationSize={34}
+            ballCount={9}
+            clumpFactor={1.15}
+            cursorBallSize={2.6}
+            rings={4}
+            lineWidth={1.1}
+            gooeyness={0.55}
+            stickiness={0.4}
+            enableTransparency
+            enableMouseInteraction
+            clickBurst={false}
+            paused={reducedMotion}
+          />
+        </div>
+        <div className="relative z-10 mx-auto max-w-4xl px-4 text-center">
+          <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold tracking-[-0.03em] text-[#09090B]">
+            Start free. Pro is ₹399/mo billed annually.
+          </h2>
+          <div className="mt-6 flex items-center justify-center gap-6">
+            <Link to="/pricing" className="rounded-full bg-[#09090B] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#18181B]">
+              View pricing
+            </Link>
+            <Link to="/contact" className="inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline">
+              Contact sales <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
     </div>

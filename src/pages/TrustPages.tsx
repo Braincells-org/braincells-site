@@ -8,6 +8,7 @@ import BlurText from '@/components/reactbits/BlurText';
 import FoldText from '@/components/reactbits/FoldText';
 import TextLoop from '@/components/reactbits/TextLoop';
 import TextType from '@/components/reactbits/TextType';
+import MetaBalls from '@/components/reactbits/MetaBalls';
 import SourceStack from '@/components/reactbits/SourceStack';
 import CursorGrid from '@/components/reactbits/CursorGrid';
 import { TeamRevealGrid } from '@/components/vengeance/team-reveal-grid';
@@ -17,6 +18,7 @@ import { Badge } from '@/components/ui/primitives';
 import { APPLE_SPRING } from '@/components/SmoothScrollProvider';
 import { COMPANY, hasConfiguredSupportEmail } from '@/content/company';
 import { DOCS_ITEMS, KESTREL_SPECS, SERVICE_STATUS, TEAM_ROSTER } from '@/content/siteData';
+import { useApp } from '@/contexts/AppContext';
 import { GITHUB_ORG_URL } from '@/lib/supabase';
 
 export function ResearchPage() {
@@ -236,6 +238,7 @@ export function SupportPage() {
 }
 
 export function AboutPage() {
+  const { reducedMotion } = useApp();
   return (
     <div>
       <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
@@ -244,13 +247,40 @@ export function AboutPage() {
             <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#71717A]">About</p>
             <FoldText text="Quiet software built from first principles." hoverRefold fontSize="2.5rem" fontWeight={600} color="#09090B" className="mt-2" />
           </div>
-          <div className="lg:col-span-8">
+          <div className="space-y-12 lg:col-span-8">
             <TeamRevealGrid
               eyebrow="TEAM"
               title="Built by BrainCells"
               description="The leadership team behind Cliance, Kestrel-126M, Nexora, and Owl."
               members={TEAM_ROSTER}
             />
+            <div className="overflow-hidden rounded-[24px] border border-[#E4E4E7] bg-[#FAFAFA] p-3">
+              <div className="relative h-[280px] overflow-hidden rounded-[14px] border border-[#E4E4E7] bg-white sm:h-[320px]">
+                <MetaBalls
+                  variant="solid"
+                  motion="orbit"
+                  color="#09090B"
+                  cursorBallColor="#2563EB"
+                  speed={0.28}
+                  animationSize={28}
+                  ballCount={11}
+                  clumpFactor={0.9}
+                  cursorBallSize={2.8}
+                  gooeyness={0.55}
+                  stickiness={0.55}
+                  stretch={0.5}
+                  wobble={0.5}
+                  enableTransparency
+                  enableMouseInteraction
+                  clickBurst
+                  paused={reducedMotion}
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-4 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#71717A]">
+                  <span>BrainCells · Interactive Field</span>
+                  <span>Move or click</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
