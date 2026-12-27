@@ -14,8 +14,8 @@ import AgentGate from '@/components/reactbits/AgentGate';
 import SourceStack from '@/components/reactbits/SourceStack';
 import PeekRating from '@/components/reactbits/PeekRating';
 import MetaBalls from '@/components/reactbits/MetaBalls';
+import LogoLoop, { type LogoItem } from '@/components/reactbits/LogoLoop';
 import { CareersSplitSection } from '@/components/CareersSplitSection';
-import { LogoSlider } from '@/components/vengeance/logo-slider';
 import { TeamRevealGrid } from '@/components/vengeance/team-reveal-grid';
 import { ReactLogo } from '@/components/vengeance/react-logo';
 import { TypescriptLogo } from '@/components/vengeance/typescript-logo';
@@ -25,27 +25,79 @@ import { GithubLogo } from '@/components/vengeance/github-logo';
 import { APPLE_SPRING } from '@/components/SmoothScrollProvider';
 import { CLIANCE_PREVIEW_CATEGORIES, TEAM_ROSTER } from '@/content/siteData';
 import { useApp } from '@/contexts/AppContext';
-import { CLIANCE_LIVE_URL } from '@/lib/supabase';
+import { CLIANCE_LIVE_URL, GITHUB_ORG_URL } from '@/lib/supabase';
 
-const STACK_LOGOS = [
-  <div key="cf" className="flex items-center gap-2 px-5 font-display text-sm font-semibold text-[#18181B]">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M18.2 17H6.6a3.6 3.6 0 0 1-.4-7.18A5.2 5.2 0 0 1 16 8.9a3.5 3.5 0 0 1 2.2 8.1Z" fill="#18181B" />
-    </svg>
-    Cloudflare
-  </div>,
-  <div key="sb" className="flex items-center gap-2 px-5 font-display text-sm font-semibold text-[#18181B]"><SupabaseLogo size={18} /> Supabase</div>,
-  <div key="pt" className="flex items-center gap-2 px-5 font-display text-sm font-semibold text-[#18181B]">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 2.5 14.4 5a6.8 6.8 0 1 1-9.6 9.6L3 12.8l1.6-1.6 1.8 1.8a4.5 4.5 0 1 0 6.4-6.4L10.4 4.1 12 2.5Z" fill="#18181B" />
-      <circle cx="15.8" cy="7.2" r="1.4" fill="#18181B" />
-    </svg>
-    PyTorch
-  </div>,
-  <div key="re" className="flex items-center gap-2 px-5 font-display text-sm font-semibold text-[#18181B]"><ReactLogo size={18} /> React</div>,
-  <div key="ts" className="flex items-center gap-2 px-5 font-display text-sm font-semibold text-[#18181B]"><TypescriptLogo size={18} /> TypeScript</div>,
-  <div key="tw" className="flex items-center gap-2 px-5 font-display text-sm font-semibold text-[#18181B]"><TailwindLogo size={18} /> Tailwind CSS</div>,
-  <div key="gh" className="flex items-center gap-2 px-5 font-display text-sm font-semibold text-[#18181B]"><GithubLogo size={18} /> GitHub</div>,
+const STACK_LOGOS: LogoItem[] = [
+  {
+    node: (
+      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M18.2 17H6.6a3.6 3.6 0 0 1-.4-7.18A5.2 5.2 0 0 1 16 8.9a3.5 3.5 0 0 1 2.2 8.1Z" fill="currentColor" />
+        </svg>
+        Cloudflare
+      </span>
+    ),
+    title: 'Cloudflare',
+    href: 'https://www.cloudflare.com',
+  },
+  {
+    node: (
+      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+        <SupabaseLogo size={18} /> Supabase
+      </span>
+    ),
+    title: 'Supabase',
+    href: 'https://supabase.com',
+  },
+  {
+    node: (
+      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5 14.4 5a6.8 6.8 0 1 1-9.6 9.6L3 12.8l1.6-1.6 1.8 1.8a4.5 4.5 0 1 0 6.4-6.4L10.4 4.1 12 2.5Z" fill="currentColor" />
+          <circle cx="15.8" cy="7.2" r="1.4" fill="currentColor" />
+        </svg>
+        PyTorch
+      </span>
+    ),
+    title: 'PyTorch',
+    href: 'https://pytorch.org',
+  },
+  {
+    node: (
+      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+        <ReactLogo size={18} /> React
+      </span>
+    ),
+    title: 'React',
+    href: 'https://react.dev',
+  },
+  {
+    node: (
+      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+        <TypescriptLogo size={18} /> TypeScript
+      </span>
+    ),
+    title: 'TypeScript',
+    href: 'https://www.typescriptlang.org',
+  },
+  {
+    node: (
+      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+        <TailwindLogo size={18} /> Tailwind CSS
+      </span>
+    ),
+    title: 'Tailwind CSS',
+    href: 'https://tailwindcss.com',
+  },
+  {
+    node: (
+      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+        <GithubLogo size={18} /> GitHub
+      </span>
+    ),
+    title: 'GitHub',
+    href: GITHUB_ORG_URL,
+  },
 ];
 
 export function HomePage() {
@@ -111,12 +163,28 @@ export function HomePage() {
         </section>
       </CursorGrid>
 
-      {/* 2. INFRASTRUCTURE STRIP */}
+      {/* 2. INFRASTRUCTURE STRIP (Official React Bits LogoLoop) */}
       <div className="border-y border-[#E4E4E7] bg-[#FAFAFA] py-6">
         <p className="mb-3 text-center font-mono text-[10px] uppercase tracking-[0.22em] text-[#71717A]">
           Infrastructure Stack
         </p>
-        <LogoSlider logos={STACK_LOGOS} speed={28} pauseOnHover />
+        <div className="mx-auto max-w-6xl px-4">
+          <LogoLoop
+            logos={STACK_LOGOS}
+            speed={reducedMotion ? 0 : 48}
+            direction="left"
+            logoHeight={20}
+            gap={56}
+            pauseOnHover
+            hoverSpeed={0}
+            fadeOut
+            fadeOutWidth={0.14}
+            muted={0.85}
+            draggable={!reducedMotion}
+            scrollBoost={reducedMotion ? 0 : 0.45}
+            ariaLabel="BrainCells infrastructure stack"
+          />
+        </div>
       </div>
 
       {/* 3. PRODUCT SHOWCASE BENTO — Apple Large Concentric Tiles (2 full-width + 2 half-width) */}
