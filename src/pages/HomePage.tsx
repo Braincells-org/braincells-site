@@ -30,7 +30,7 @@ import { CLIANCE_LIVE_URL, GITHUB_ORG_URL } from '@/lib/supabase';
 const STACK_LOGOS: LogoItem[] = [
   {
     node: (
-      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+      <span className="flex items-center gap-2 font-display text-sm font-semibold">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M18.2 17H6.6a3.6 3.6 0 0 1-.4-7.18A5.2 5.2 0 0 1 16 8.9a3.5 3.5 0 0 1 2.2 8.1Z" fill="currentColor" />
         </svg>
@@ -39,19 +39,21 @@ const STACK_LOGOS: LogoItem[] = [
     ),
     title: 'Cloudflare',
     href: 'https://www.cloudflare.com',
+    hoverColor: '#F38020',
   },
   {
     node: (
-      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+      <span className="flex items-center gap-2 font-display text-sm font-semibold">
         <SupabaseLogo size={18} /> Supabase
       </span>
     ),
     title: 'Supabase',
     href: 'https://supabase.com',
+    hoverColor: '#059669',
   },
   {
     node: (
-      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+      <span className="flex items-center gap-2 font-display text-sm font-semibold">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 2.5 14.4 5a6.8 6.8 0 1 1-9.6 9.6L3 12.8l1.6-1.6 1.8 1.8a4.5 4.5 0 1 0 6.4-6.4L10.4 4.1 12 2.5Z" fill="currentColor" />
           <circle cx="15.8" cy="7.2" r="1.4" fill="currentColor" />
@@ -61,42 +63,47 @@ const STACK_LOGOS: LogoItem[] = [
     ),
     title: 'PyTorch',
     href: 'https://pytorch.org',
+    hoverColor: '#EE4C2C',
   },
   {
     node: (
-      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+      <span className="flex items-center gap-2 font-display text-sm font-semibold">
         <ReactLogo size={18} /> React
       </span>
     ),
     title: 'React',
     href: 'https://react.dev',
+    hoverColor: '#087EA4',
   },
   {
     node: (
-      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+      <span className="flex items-center gap-2 font-display text-sm font-semibold">
         <TypescriptLogo size={18} /> TypeScript
       </span>
     ),
     title: 'TypeScript',
     href: 'https://www.typescriptlang.org',
+    hoverColor: '#3178C6',
   },
   {
     node: (
-      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+      <span className="flex items-center gap-2 font-display text-sm font-semibold">
         <TailwindLogo size={18} /> Tailwind CSS
       </span>
     ),
     title: 'Tailwind CSS',
     href: 'https://tailwindcss.com',
+    hoverColor: '#0284C7',
   },
   {
     node: (
-      <span className="flex items-center gap-2 font-display text-sm font-semibold text-[#18181B]">
+      <span className="flex items-center gap-2 font-display text-sm font-semibold">
         <GithubLogo size={18} /> GitHub
       </span>
     ),
     title: 'GitHub',
     href: GITHUB_ORG_URL,
+    hoverColor: '#09090B',
   },
 ];
 
@@ -163,23 +170,24 @@ export function HomePage() {
         </section>
       </CursorGrid>
 
-      {/* 2. INFRASTRUCTURE STRIP (Official React Bits LogoLoop) */}
-      <div className="border-y border-[#E4E4E7] bg-[#FAFAFA] py-6">
-        <p className="mb-3 text-center font-mono text-[10px] uppercase tracking-[0.22em] text-[#71717A]">
+      {/* 2. INFRASTRUCTURE STRIP (Full-bleed Official React Bits LogoLoop) */}
+      <div className="w-full overflow-hidden border-y border-[#E4E4E7] bg-[#FAFAFA] py-7">
+        <p className="mb-4 text-center font-mono text-[10px] uppercase tracking-[0.22em] text-[#71717A]">
           Infrastructure Stack
         </p>
-        <div className="mx-auto max-w-6xl px-4">
+        <div className="w-full text-[#18181B]">
           <LogoLoop
             logos={STACK_LOGOS}
-            speed={reducedMotion ? 0 : 48}
+            speed={reducedMotion ? 0 : 62}
             direction="left"
             logoHeight={20}
-            gap={56}
+            gap={64}
             pauseOnHover
             hoverSpeed={0}
+            scaleOnHover
             fadeOut
-            fadeOutWidth={0.14}
-            muted={0.85}
+            fadeOutWidth={0.12}
+            muted={0.8}
             draggable={!reducedMotion}
             scrollBoost={reducedMotion ? 0 : 0.45}
             ariaLabel="BrainCells infrastructure stack"
