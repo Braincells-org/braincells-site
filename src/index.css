@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-bc-white: #FFFFFF;
+  --color-bc-surface: #FAFAFA;
+  --color-bc-border: #E4E4E7;
+  --color-bc-muted: #71717A;
+  --color-bc-charcoal: #18181B;
+  --color-bc-obsidian: #09090B;
+  --color-bc-blue: #2563EB;
+  --color-bc-emerald: #059669;
+  --color-bc-amber: #D97706;
+  --color-bc-crimson: #DC2626;
+  --color-cliance: #6366F1;
+  --color-kestrel: #2563EB;
+  --color-nexora: #0D9488;
+  --color-owl: #D97706;
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #FFFFFF;
+    color: #09090B;
+    color-scheme: light;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    overflow-x: hidden;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  :focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes border-beam {
+  100% {
+    offset-distance: 100%;
+  }
+}
+.animate-border-beam {
+  animation: border-beam calc(var(--duration) * 1s) infinite linear;
+}
+
+/* Smooth Apple-style modal open/close (no CSS translate collision) */
+@keyframes bc-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes bc-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes bc-dialog-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes bc-dialog-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.97); }
+}
+
+.bc-dialog-overlay[data-state="open"] {
+  animation: bc-overlay-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bc-dialog-overlay[data-state="closed"] {
+  animation: bc-overlay-out 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bc-dialog-content[data-state="open"] {
+  animation: bc-dialog-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bc-dialog-content[data-state="closed"] {
+  animation: bc-dialog-out 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-dialog-overlay[data-state],
+  .bc-dialog-content[data-state] {
+    animation: none !important;
+  }
+}
