@@ -47,21 +47,20 @@ export const PRODUCTS = [
   {
     slug: 'nexora' as ProductSlug,
     name: 'Nexora',
-    eyebrow: 'RESEARCH',
+    eyebrow: 'RAG · FASTAPI',
     stage: 'In Development',
-    tagline: 'Structured research assistant platform with grounded citations.',
-    description: 'Organize papers, synthesize findings, and inspect stacked source cards linking claims back to their origin passages.',
+    tagline: 'AI-powered multi-modal research & PDF document analysis assistant.',
+    description: 'Upload research papers, reports, and PDFs to query text, diagrams, charts, and tables via hybrid FAISS + BM25 retrieval, Gemini 2.5 Flash vision, and Groq LLM inference.',
     signature: '#0D9488',
     pixelColors: '#0d9488,#2dd4bf,#99f6e4',
-    repoUrl: GITHUB_ORG_URL,
     metrics: [
-      { label: 'Citations', value: 'Source-Linked' },
-      { label: 'Stage', value: 'In Development' },
+      { label: 'Retrieval', value: 'FAISS + BM25 (50/50)' },
+      { label: 'Backend', value: 'FastAPI · LangChain' },
     ],
     highlights: [
-      'Expandable Source Stack cards linking claims back to origin quotes',
-      'Focused multi-document research workflow',
-      'Shared workspace architecture via BrainCells ID',
+      'Multi-modal PDF ingestion via LlamaParse, PyMuPDF, and Gemini 2.5 Flash vision for diagrams, charts, and tables',
+      'Hybrid 50/50 retrieval combining FAISS (all-MiniLM-L6-v2) and BM25 over 1,200-char chunks (400 overlap)',
+      'FastAPI backend with Groq LLM (openai/gpt-oss-20b), 5-turn chat memory, and 1-hour auto-cleanup',
     ],
   },
   {
@@ -153,11 +152,23 @@ export const KESTREL_HIGHLIGHT_CARDS = [
   { label: 'Context Window', value: 1024, suffix: '', prefix: '', note: 'Tokens · RoPE + GQA' },
 ];
 
+// Verifiable Nexora Research Assistant Pipeline Specifications (from repo)
+export const NEXORA_SPECS = [
+  { label: 'Backend & API', value: 'FastAPI · Uvicorn', detail: '/upload-pdf, /ask, /check-session, /reset-session' },
+  { label: 'PDF Parsing', value: 'LlamaParse · PyMuPDF', detail: 'Structured text and page extraction' },
+  { label: 'Vision Analysis', value: 'gemini-2.5-flash', detail: 'Spatial analysis of diagrams, charts, and tables' },
+  { label: 'Chunking', value: '1,200 / 400 chars', detail: 'RecursiveCharacterTextSplitter overlap' },
+  { label: 'Embeddings', value: 'all-MiniLM-L6-v2', detail: 'HuggingFace Sentence Transformers' },
+  { label: 'Hybrid Retrieval', value: 'FAISS + BM25 (0.5 / 0.5)', detail: 'LangChain EnsembleRetriever, top k = 6 each' },
+  { label: 'LLM Inference', value: 'openai/gpt-oss-20b', detail: 'Groq via ChatGroq · temperature = 0.1' },
+  { label: 'Frontend & Session', value: 'HTML/CSS/JS · Marked.js', detail: 'Dark/light theme · 1h auto-cleanup loop' },
+];
+
 export const SERVICE_STATUS = [
   { key: 'main', name: 'Main Site & BrainCells ID', state: 'Operational — Pre-launch', note: 'Live telemetry pending' },
   { key: 'cliance', name: 'Cliance Marketplace', state: 'Live Preview', note: 'cliance.onrender.com' },
   { key: 'kestrel', name: 'Kestrel-126M Inference API', state: 'In Development', note: 'Evaluations in progress' },
-  { key: 'nexora', name: 'Nexora Research', state: 'In Development', note: 'Live telemetry pending' },
+  { key: 'nexora', name: 'Nexora Research Assistant', state: 'In Development', note: 'FastAPI · Multi-modal RAG pipeline' },
   { key: 'owl', name: 'Owl Web App', state: 'In Development', note: 'Live telemetry pending' },
 ];
 

@@ -19,6 +19,7 @@ import { APPLE_SPRING } from '@/components/SmoothScrollProvider';
 import { COMPANY, hasConfiguredSupportEmail } from '@/content/company';
 import { DOCS_ITEMS, KESTREL_SPECS, SERVICE_STATUS, TEAM_ROSTER } from '@/content/siteData';
 import { useApp } from '@/contexts/AppContext';
+import { useIsDark } from '@/components/ui/theme-toggle';
 import { GITHUB_ORG_URL } from '@/lib/supabase';
 
 export function ResearchPage() {
@@ -33,7 +34,7 @@ export function ResearchPage() {
       <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-            <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#71717A]">Research</p>
+            <p className="bc-eyebrow">Research</p>
             <BlurText text="Model cards and specs." animateBy="words" className="mt-2 font-display text-4xl font-semibold tracking-[-0.03em] text-[#09090B]" />
             <p className="mt-3 text-sm leading-relaxed text-[#71717A]">
               Published facts only. Evaluations appear once reproducible runs complete.
@@ -114,15 +115,16 @@ export function DocsPage() {
           <TextType text={[active.cmd]} prefix="$ " prefixColor="#2563EB" cursorStyle="bar" cursorColor="#2563EB" loop={false} />
           <button
             type="button"
+            aria-label={copied ? 'Command copied' : 'Copy command'}
             onClick={() => {
               navigator.clipboard.writeText(active.cmd).catch(() => {});
               setCopied(true);
               setTimeout(() => setCopied(false), 1200);
             }}
-            className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-[#3F3F46] bg-[#18181B] px-3 py-1 text-[10px] text-white"
+            className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-[#3F3F46] bg-[#18181B] px-3 py-1 text-[10px] text-white transition-colors hover:border-[#52525B]"
           >
             {copied ? <Check className="h-3 w-3 text-[#34D399]" /> : <Copy className="h-3 w-3" />}
-            {copied ? 'Copied' : 'Copy'}
+            <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
       </article>
@@ -135,7 +137,7 @@ export function StatusPage() {
     <div className="mx-auto max-w-4xl px-4 py-24 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#71717A]">System Status</p>
+          <p className="bc-eyebrow">System Status</p>
           <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.03em] text-[#09090B]">Pre-launch Status</h1>
         </div>
         <Badge>Live telemetry pending</Badge>
@@ -158,7 +160,7 @@ export function StatusPage() {
 export function SupportPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-24 sm:px-6">
-      <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#71717A]">Support</p>
+      <p className="bc-eyebrow">Support</p>
       <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.03em] text-[#09090B]">
         How can we help?
       </h1>
@@ -184,9 +186,9 @@ export function SupportPage() {
               ],
             ].map(([q, a], i) => (
               <AccordionItem key={q} value={`s-${i}`} className="py-2">
-                <AccordionTrigger className="flex w-full justify-between py-2.5 text-left text-sm font-medium text-[#09090B]">
+                <AccordionTrigger className="group flex w-full justify-between py-2.5 text-left text-sm font-medium text-[#09090B]">
                   {q}
-                  <ChevronDown className="h-4 w-4 shrink-0 text-[#71717A]" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-[#71717A] transition-transform duration-200 group-data-[state=open]:rotate-180" />
                 </AccordionTrigger>
                 <AccordionContent className="pb-2.5 text-xs leading-relaxed text-[#71717A]">
                   {a}
@@ -239,13 +241,14 @@ export function SupportPage() {
 
 export function AboutPage() {
   const { reducedMotion } = useApp();
+  const isDark = useIsDark();
   return (
     <div>
       <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
             <p className="bc-eyebrow">About</p>
-            <FoldText text="Quiet software built from first principles." hoverRefold fontSize="2.5rem" fontWeight={600} color="#09090B" className="mt-2" />
+            <FoldText text="Quiet software built from first principles." hoverRefold fontSize="2.5rem" fontWeight={600} color={isDark ? '#FAFAFA' : '#09090B'} className="mt-2" />
             <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-[#52525B]">
               Focused products, owned end-to-end from PyTorch kernels to interface craft.
             </p>
@@ -263,7 +266,7 @@ export function AboutPage() {
                 <MetaBalls
                   variant="solid"
                   motion="orbit"
-                  color="#09090B"
+                  color={isDark ? '#FAFAFA' : '#09090B'}
                   cursorBallColor="#2563EB"
                   speed={0.28}
                   animationSize={28}
@@ -288,7 +291,7 @@ export function AboutPage() {
           </div>
         </div>
       </section>
-      <TextLoop text="OWNED END-TO-END · CLIANCE · KESTREL-126M · NEXORA · OWL" ribbon ribbonColor="#09090B" color="#FFFFFF" />
+      <TextLoop text="OWNED END-TO-END · CLIANCE · KESTREL-126M · NEXORA · OWL" ribbon ribbonColor={isDark ? '#18181B' : '#09090B'} color="#FFFFFF" />
     </div>
   );
 }
@@ -298,8 +301,8 @@ export function BrandPage() {
   const palette = ['#FFFFFF', '#FAFAFA', '#E4E4E7', '#71717A', '#18181B', '#09090B', '#2563EB', '#059669', '#D97706', '#DC2626'];
   return (
     <div className="mx-auto max-w-5xl px-4 py-24 sm:px-6">
-      <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#71717A]">Brand Kit</p>
-      <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.03em]">Logo & Color Tokens</h1>
+      <p className="bc-eyebrow">Brand Kit</p>
+      <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.03em] text-[#09090B]">Logo & Color Tokens</h1>
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         <div className="flex flex-col items-center rounded-[24px] border border-[#E4E4E7] bg-white p-12"><BrainCellsLogo size={80} variant="dark-badge" /><a href="/brand/logo.png" download className="mt-4 text-xs font-medium text-[#2563EB] hover:underline">Download logo.png</a></div>
         <div className="flex flex-col items-center rounded-[24px] bg-[#09090B] p-12"><BrainCellsLogo size={80} variant="light-mark" /><p className="mt-4 font-mono text-xs text-[#A1A1AA]">Inverted dark-surface mark</p></div>
@@ -309,11 +312,12 @@ export function BrandPage() {
           <button
             key={hex}
             type="button"
+            aria-label={`Copy color token ${hex}`}
             onClick={() => { navigator.clipboard.writeText(hex).catch(() => {}); setCopiedHex(hex); setTimeout(() => setCopiedHex(null), 1000); }}
             className="rounded-[16px] border border-[#E4E4E7] bg-white p-3 text-left transition-colors hover:border-[#09090B]"
           >
             <div className="h-12 rounded-[10px] border border-[#E4E4E7]" style={{ backgroundColor: hex }} />
-            <p className="mt-2 font-mono text-xs">{copiedHex === hex ? 'Copied' : hex}</p>
+            <p aria-live="polite" className="mt-2 font-mono text-xs text-[#09090B]">{copiedHex === hex ? 'Copied' : hex}</p>
           </button>
         ))}
       </div>
@@ -324,7 +328,7 @@ export function BrandPage() {
 export function ContactPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-24 sm:px-6">
-      <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#71717A]">Contact</p>
+      <p className="bc-eyebrow">Contact</p>
       <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.03em] text-[#09090B]">
         Contact BrainCells.
       </h1>
@@ -575,6 +579,7 @@ export function LegalPage() {
 }
 
 export function NotFoundPage() {
+  const isDark = useIsDark();
   const [nodes, setNodes] = useState([
     { id: 0, x: 24, y: 36, on: true },
     { id: 1, x: 50, y: 24, on: true },
@@ -585,7 +590,7 @@ export function NotFoundPage() {
   const active = nodes.filter((n) => n.on);
 
   return (
-    <CursorGrid lightMode color="#2563EB" gridColor="#E4E4E7" clickPulse className="border-b border-[#E4E4E7]">
+    <CursorGrid lightMode={!isDark} color="#2563EB" gridColor={isDark ? '#27272A' : '#E4E4E7'} clickPulse className="border-b border-[#E4E4E7]">
       <div className="mx-auto flex min-h-[75vh] max-w-3xl flex-col items-center justify-center px-4 text-center">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#71717A]">404</p>
         <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.03em] text-[#09090B]">Page not found.</h1>

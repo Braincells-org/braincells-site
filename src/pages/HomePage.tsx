@@ -16,6 +16,8 @@ import PeekRating from '@/components/reactbits/PeekRating';
 import MetaBalls from '@/components/reactbits/MetaBalls';
 import LogoLoop, { type LogoItem } from '@/components/reactbits/LogoLoop';
 import { CareersSplitSection } from '@/components/CareersSplitSection';
+import { ContainerScroll } from '@/components/ui/container-scroll-animation';
+import { useIsDark } from '@/components/ui/theme-toggle';
 import { TeamRevealGrid } from '@/components/vengeance/team-reveal-grid';
 import { ReactLogo } from '@/components/vengeance/react-logo';
 import { TypescriptLogo } from '@/components/vengeance/typescript-logo';
@@ -109,13 +111,14 @@ const STACK_LOGOS: LogoItem[] = [
 
 export function HomePage() {
   const { reducedMotion } = useApp();
+  const isDark = useIsDark();
   const [cat, setCat] = useState<'Editors' | 'Web Devs' | 'UI/UX'>('Web Devs');
   const sample = CLIANCE_PREVIEW_CATEGORIES.find((c) => c.category === cat) ?? CLIANCE_PREVIEW_CATEGORIES[0];
 
   return (
     <div className="bg-white">
       {/* 1. HERO — Single dominant message, crisp hierarchy & generous whitespace */}
-      <CursorGrid lightMode color="#2563EB" gridColor="#E4E4E7" cellSize={48} radius={190} clickPulse spotlight={0.22}>
+      <CursorGrid lightMode={!isDark} color="#2563EB" gridColor={isDark ? '#27272A' : '#E4E4E7'} cellSize={48} radius={190} clickPulse spotlight={0.22}>
         <section className="mx-auto flex min-h-[80vh] max-w-6xl flex-col items-center justify-center px-4 py-28 text-center sm:px-6 md:py-36">
           <p className="bc-eyebrow">
             BrainCells Platform
@@ -123,10 +126,15 @@ export function HomePage() {
 
           <div className="mt-5 flex justify-center">
             <BlurText
+              as="h1"
+              trigger="load"
               text="Software platforms and language models, engineered together."
               animateBy="words"
-              delay={45}
-              className="max-w-4xl justify-center text-center font-display text-[clamp(2.65rem,5.8vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-[#09090B]"
+              delay={28}
+              stepDuration={0.28}
+              blur={4}
+              distance={16}
+              className="max-w-4xl justify-center text-center font-display text-[clamp(2.4rem,5.8vw,4.75rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-[#09090B]"
             />
           </div>
 
@@ -139,13 +147,13 @@ export function HomePage() {
               texts={[
                 'Kestrel-126M · Custom PyTorch SLM',
                 'Cliance · Freelance Marketplace',
-                'Nexora · Source-Linked Research',
+                'Nexora · Multi-Modal RAG Assistant',
                 'Owl · Operational Web App',
               ]}
               animatePresenceMode="wait"
               rotationInterval={2800}
               staggerDuration={0.012}
-              mainClassName="inline-flex h-8 min-w-[260px] items-center justify-center overflow-hidden whitespace-nowrap rounded-full border border-[#E4E4E7] bg-[#FAFAFA] px-4 text-[#18181B]"
+              mainClassName="inline-flex h-8 min-w-0 max-w-full sm:min-w-[260px] items-center justify-center overflow-hidden whitespace-nowrap rounded-full border border-[#E4E4E7] bg-[#FAFAFA] px-4 text-[#18181B]"
             />
           </div>
 
@@ -195,176 +203,176 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* 3. PRODUCT SHOWCASE BENTO — Unified max-w-6xl grid & concentric radii */}
-      <section id="ecosystem" className="mx-auto max-w-6xl space-y-6 px-4 py-28 sm:px-6 md:py-36">
-        <div className="mb-14 text-center">
-          <p className="bc-eyebrow">Ecosystem</p>
-          <h2 className="mt-3 font-display text-[clamp(2.25rem,4vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#09090B]">
-            Built under one roof.
-          </h2>
-        </div>
-
-        {/* Full-Width Hero Tile 1: Kestrel-126M */}
-        <PixelCard theme="light" colors="#2563eb,#60a5fa,#bfdbfe" gap={8} speed={24} radius={28} spotlight={0.2} className="w-full min-w-0">
-          <div className="relative z-10 p-3">
-            <div className="grid gap-8 p-6 md:grid-cols-12 md:items-center md:p-8">
-              <div className="md:col-span-5">
-                <p className="bc-eyebrow !text-[#2563EB]">SLM · ~126M</p>
-                <h3 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#09090B]">
-                  Kestrel-126M.
-                </h3>
-                <p className="mt-3 max-w-[44ch] text-sm leading-relaxed text-[#52525B]">
-                  Decoder-only Transformer built from scratch in PyTorch with 18 layers, GQA (12Q / 4KV), 1,024 context, and a 16,384-token BPE tokenizer.
-                </p>
-                <Link to="/products/kestrel" className="bc-link-arrow mt-5 inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline">
-                  Explore Kestrel-126M <ChevronRight className="h-4 w-4" />
-                </Link>
-              </div>
-              {/* Concentric inner stage: 28px outer - 12px padding = 16px inner */}
-              <div className="min-w-0 space-y-4 overflow-hidden rounded-[16px] border border-[#E4E4E7] bg-white p-5 md:col-span-7">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#71717A]">CLI Preview</span>
-                  <LatticeLoader label="Evaluations in progress" showTimer={false} color="#2563EB" cellSize={4} gap={2} />
+      {/* 3. PRODUCT SHOWCASE BENTO — Inside 3D ContainerScroll Animation */}
+      <section id="ecosystem" className="mx-auto max-w-[1440px] px-2 py-12 sm:px-6 md:py-16">
+        <ContainerScroll
+          titleComponent={
+            <div className="mb-4 text-center">
+              <p className="bc-eyebrow">Ecosystem</p>
+              <h2 className="mt-3 font-display text-[clamp(2.25rem,4vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#09090B]">
+                Built under one roof.
+              </h2>
+            </div>
+          }
+        >
+          <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+            {/* Card 1: Kestrel-126M */}
+            <PixelCard theme={isDark ? 'dark' : 'light'} colors="#2563eb,#60a5fa,#bfdbfe" gap={8} speed={24} radius={24} spotlight={0.2} className="w-full min-w-0">
+              <div className="relative z-10 flex h-full w-full flex-col justify-between p-5 sm:p-6">
+                <div>
+                  <p className="bc-eyebrow !text-[#2563EB]">SLM · ~126M</p>
+                  <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-[#09090B]">
+                    Kestrel-126M.
+                  </h3>
+                  <p className="mt-2 max-w-[44ch] text-sm leading-relaxed text-[#52525B]">
+                    Decoder-only Transformer built from scratch in PyTorch with 18 layers, GQA (12Q / 4KV), 1,024 context, and a 16,384-token BPE tokenizer.
+                  </p>
+                  <Link to="/products/kestrel" className="bc-link-arrow mt-4 inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline">
+                    Explore Kestrel-126M <ChevronRight className="h-4 w-4" />
+                  </Link>
                 </div>
-                <div className="overflow-x-auto rounded-[12px] border border-[#27272A] bg-[#09090B] p-4 font-mono text-xs text-white">
-                  <TextType
-                    text={[
-                      'kestrel info --layers 18 --d-model 768 --gqa 12:4',
-                      'kestrel tokenizer --vocab 16384 --type bpe',
-                    ]}
-                    prefix="$ "
-                    prefixColor="#2563EB"
-                    cursorStyle="bar"
-                    cursorColor="#2563EB"
-                    deleteMode="select"
+                <div className="mt-5 min-w-0 space-y-3 overflow-hidden rounded-[14px] border border-[#E4E4E7] bg-white p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#71717A]">CLI Preview</span>
+                    <LatticeLoader label="Evaluations in progress" showTimer={false} color="#2563EB" cellSize={4} gap={2} />
+                  </div>
+                  <div className="overflow-x-auto rounded-[10px] border border-[#27272A] bg-[#09090B] p-3.5 font-mono text-xs text-white">
+                    <TextType
+                      text={[
+                        'kestrel info --layers 18 --d-model 768 --gqa 12:4',
+                        'kestrel tokenizer --vocab 16384 --type bpe',
+                      ]}
+                      prefix="$ "
+                      prefixColor="#2563EB"
+                      cursorStyle="bar"
+                      cursorColor="#2563EB"
+                      deleteMode="select"
+                    />
+                  </div>
+                  <AgentGate
+                    title="Approve Inference Scope"
+                    description="Preview scoped permissions for /v1/kestrel/complete."
+                    icon={
+                      <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#2563EB]/10 text-[#2563EB]">
+                        <ShieldCheck className="h-4 w-4" />
+                      </span>
+                    }
+                    surfaceColor={isDark ? '#18181B' : '#FAFAFA'}
+                    color={isDark ? '#FAFAFA' : '#09090B'}
+                    folderColor="#2563EB"
+                    className="w-full max-w-full"
+                    style={{ boxShadow: 'none' }}
                   />
                 </div>
-                <AgentGate
-                  title="Approve Inference Scope"
-                  description="Preview scoped permissions for /v1/kestrel/complete."
-                  icon={
-                    <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#2563EB]/10 text-[#2563EB]">
-                      <ShieldCheck className="h-5 w-5" />
-                    </span>
-                  }
-                  surfaceColor="#FAFAFA"
-                  color="#09090B"
-                  folderColor="#2563EB"
-                  className="w-full max-w-full"
-                  style={{ boxShadow: 'none' }}
-                />
               </div>
-            </div>
-          </div>
-        </PixelCard>
+            </PixelCard>
 
-        {/* Full-Width Hero Tile 2: Cliance */}
-        <PixelCard theme="light" colors="#6366f1,#818cf8,#c7d2fe" gap={8} speed={24} radius={28} spotlight={0.2} className="w-full min-w-0">
-          <div className="relative z-10 p-3">
-            <div className="grid gap-8 p-6 md:grid-cols-12 md:items-center md:p-8">
-              <div className="md:col-span-5">
-                <p className="bc-eyebrow !text-[#6366F1]">Marketplace</p>
-                <h3 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#09090B]">
-                  Cliance.
-                </h3>
-                <p className="mt-3 max-w-[44ch] text-sm leading-relaxed text-[#52525B]">
-                  Star-ranked freelancing marketplace with category filters for editors, web developers, and UI/UX designers.
-                </p>
-                <div className="mt-5 flex flex-wrap items-center gap-5">
-                  <Link to="/products/cliance" className="bc-link-arrow inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline">
-                    Explore Cliance <ChevronRight className="h-4 w-4" />
-                  </Link>
-                  <a href={CLIANCE_LIVE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-[#71717A] transition-colors hover:text-[#09090B]">
-                    Open live app <ExternalLink className="h-3 w-3" />
-                  </a>
+            {/* Card 2: Cliance */}
+            <PixelCard theme={isDark ? 'dark' : 'light'} colors="#6366f1,#818cf8,#c7d2fe" gap={8} speed={24} radius={24} spotlight={0.2} className="w-full min-w-0">
+              <div className="relative z-10 flex h-full w-full flex-col justify-between p-5 sm:p-6">
+                <div>
+                  <p className="bc-eyebrow !text-[#6366F1]">Marketplace</p>
+                  <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-[#09090B]">
+                    Cliance.
+                  </h3>
+                  <p className="mt-2 max-w-[44ch] text-sm leading-relaxed text-[#52525B]">
+                    Star-ranked freelancing marketplace with category filters for editors, web developers, and UI/UX designers.
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center gap-5">
+                    <Link to="/products/cliance" className="bc-link-arrow inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline">
+                      Explore Cliance <ChevronRight className="h-4 w-4" />
+                    </Link>
+                    <a href={CLIANCE_LIVE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-[#71717A] transition-colors hover:text-[#09090B]">
+                      Open live app <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+                <div className="mt-5 min-w-0 space-y-3 rounded-[14px] border border-[#E4E4E7] bg-white p-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {(['Editors', 'Web Devs', 'UI/UX'] as const).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setCat(c)}
+                        className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                          cat === c ? 'text-white' : 'border border-[#E4E4E7] text-[#71717A] hover:text-[#09090B]'
+                        }`}
+                      >
+                        {cat === c && (
+                          <motion.span
+                            layoutId="apple-cliance-pill"
+                            transition={APPLE_SPRING}
+                            className="absolute inset-0 rounded-full bg-[#6366F1]"
+                          />
+                        )}
+                        <span className="relative z-10">{c}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#E4E4E7] bg-[#FAFAFA] p-4">
+                    <div className="min-w-0">
+                      <p className="font-display text-sm font-semibold text-[#09090B]">{sample.name}</p>
+                      <p className="text-xs text-[#52525B]">{sample.role}</p>
+                    </div>
+                    <PeekRating defaultValue={0} activeColor="#D97706" size={20} />
+                  </div>
                 </div>
               </div>
-              <div className="min-w-0 space-y-4 rounded-[16px] border border-[#E4E4E7] bg-white p-5 md:col-span-7">
-                <div className="flex flex-wrap gap-1.5">
-                  {(['Editors', 'Web Devs', 'UI/UX'] as const).map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setCat(c)}
-                      className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                        cat === c ? 'text-white' : 'border border-[#E4E4E7] text-[#71717A] hover:text-[#09090B]'
-                      }`}
-                    >
-                      {cat === c && (
-                        <motion.span
-                          layoutId="apple-cliance-pill"
-                          transition={APPLE_SPRING}
-                          className="absolute inset-0 rounded-full bg-[#6366F1]"
-                        />
-                      )}
-                      <span className="relative z-10">{c}</span>
-                    </button>
+            </PixelCard>
+
+            {/* Card 3: Nexora */}
+            <PixelCard theme={isDark ? 'dark' : 'light'} colors="#0d9488,#2dd4bf,#99f6e4" gap={8} speed={24} radius={24} spotlight={0.2} className="w-full min-w-0">
+              <div className="relative z-10 flex h-full w-full flex-col justify-between p-5 sm:p-6">
+                <div>
+                  <p className="bc-eyebrow !text-[#0D9488]">RAG · FastAPI</p>
+                  <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-[#09090B]">Nexora.</h3>
+                  <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-[#52525B]">
+                    Upload PDFs and query text, diagrams, charts, and tables with hybrid FAISS + BM25 search and Groq LLM inference.
+                  </p>
+                  <Link to="/products/nexora" className="bc-link-arrow mt-4 inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline">
+                    Explore Nexora <ChevronRight className="h-4 w-4" />
+                  </Link>
+                </div>
+                <div className="mt-5 flex min-h-[168px] items-center justify-center rounded-[14px] border border-[#E4E4E7] bg-white p-4">
+                  <SourceStack
+                    label="pipeline"
+                    width={360}
+                    surfaceColor={isDark ? '#18181B' : '#FAFAFA'}
+                    color={isDark ? '#FAFAFA' : '#09090B'}
+                    sources={[
+                      { publisher: 'Ingestion', title: 'LlamaParse & Gemini 2.5 Flash', href: '/products/nexora', excerpt: 'Extracts text plus spatial descriptions of diagrams, charts, and tables.', color: '#0D9488' },
+                      { publisher: 'Retrieval', title: 'FAISS + BM25 · Groq LLM', href: '/products/nexora', excerpt: '50/50 hybrid search (all-MiniLM-L6-v2) → openai/gpt-oss-20b.', color: '#2563EB' },
+                    ]}
+                  />
+                </div>
+              </div>
+            </PixelCard>
+
+            {/* Card 4: Owl */}
+            <PixelCard theme={isDark ? 'dark' : 'light'} colors="#d97706,#fbbf24,#fde68a" gap={8} speed={24} radius={24} spotlight={0.2} className="w-full min-w-0">
+              <div className="relative z-10 flex h-full w-full flex-col justify-between p-5 sm:p-6">
+                <div>
+                  <p className="bc-eyebrow !text-[#D97706]">Web App</p>
+                  <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-[#09090B]">Owl.</h3>
+                  <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-[#52525B]">
+                    Focused daily workspace powered by BrainCells ID and keyboard navigation.
+                  </p>
+                  <Link to="/products/owl" className="bc-link-arrow mt-4 inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline">
+                    Explore Owl <ChevronRight className="h-4 w-4" />
+                  </Link>
+                </div>
+                <div className="mt-5 flex min-h-[168px] flex-col justify-center space-y-2.5 rounded-[14px] border border-[#E4E4E7] bg-white p-4">
+                  {['Single-session BrainCells ID SSO', 'Keyboard-first ⌘K command workflow', 'Shared unified preferences'].map((line) => (
+                    <div key={line} className="flex items-center justify-between rounded-[10px] border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 py-2.5 text-xs font-medium text-[#09090B]">
+                      <span>{line}</span>
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706]" />
+                    </div>
                   ))}
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#E4E4E7] bg-[#FAFAFA] p-4">
-                  <div className="min-w-0">
-                    <p className="font-display text-sm font-semibold text-[#09090B]">{sample.name}</p>
-                    <p className="text-xs text-[#52525B]">{sample.role}</p>
-                  </div>
-                  <PeekRating defaultValue={0} activeColor="#D97706" size={20} />
-                </div>
               </div>
-            </div>
+            </PixelCard>
           </div>
-        </PixelCard>
-
-        {/* Two Half-Width Tiles: Equal balanced preview stage heights */}
-        <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-2">
-          <PixelCard theme="light" colors="#0d9488,#2dd4bf,#99f6e4" gap={8} speed={24} radius={28} spotlight={0.2} className="w-full min-w-0">
-            <div className="relative z-10 flex h-full w-full flex-col p-3">
-              <div className="p-6 pb-5 md:p-8 md:pb-6">
-                <p className="bc-eyebrow !text-[#0D9488]">Research</p>
-                <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-[#09090B]">Nexora.</h3>
-                <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-[#52525B]">
-                  Source-linked research workspace with expandable citation stacks.
-                </p>
-                <Link to="/products/nexora" className="bc-link-arrow mt-4 inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline">
-                  Explore Nexora <ChevronRight className="h-4 w-4" />
-                </Link>
-              </div>
-              <div className="mt-auto flex min-h-[176px] items-center justify-center rounded-[16px] border border-[#E4E4E7] bg-white p-5">
-                <SourceStack
-                  label="references"
-                  width={360}
-                  surfaceColor="#FAFAFA"
-                  color="#09090B"
-                  sources={[
-                    { publisher: 'Postgres', title: 'Row-Level Security', href: 'https://www.postgresql.org/docs/current/ddl-rowsecurity.html', excerpt: 'Server-side policy enforcement.', color: '#0D9488' },
-                    { publisher: 'BrainCells', title: 'Kestrel-126M Spec', href: '/research', excerpt: '18L · d=768 · GQA 12/4 · 1,024 ctx.', color: '#2563EB' },
-                  ]}
-                />
-              </div>
-            </div>
-          </PixelCard>
-
-          <PixelCard theme="light" colors="#d97706,#fbbf24,#fde68a" gap={8} speed={24} radius={28} spotlight={0.2} className="w-full min-w-0">
-            <div className="relative z-10 flex h-full w-full flex-col p-3">
-              <div className="p-6 pb-5 md:p-8 md:pb-6">
-                <p className="bc-eyebrow !text-[#D97706]">Web App</p>
-                <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-[#09090B]">Owl.</h3>
-                <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-[#52525B]">
-                  Focused daily workspace powered by BrainCells ID and keyboard navigation.
-                </p>
-                <Link to="/products/owl" className="bc-link-arrow mt-4 inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline">
-                  Explore Owl <ChevronRight className="h-4 w-4" />
-                </Link>
-              </div>
-              <div className="mt-auto flex min-h-[176px] flex-col justify-center space-y-2.5 rounded-[16px] border border-[#E4E4E7] bg-white p-5">
-                {['Single-session BrainCells ID SSO', 'Keyboard-first ⌘K command workflow', 'Shared unified preferences'].map((line) => (
-                  <div key={line} className="flex items-center justify-between rounded-[10px] border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 py-2.5 text-xs font-medium text-[#09090B]">
-                    <span>{line}</span>
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706]" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </PixelCard>
-        </div>
+        </ContainerScroll>
       </section>
 
       {/* 4. ANIMATED "NEED A JOB?" CAREERS SPLIT-REVEAL (#FAFAFA alternating band) */}
@@ -401,7 +409,7 @@ export function HomePage() {
           <MetaBalls
             variant="contour"
             motion="drift"
-            color="#D4D4D8"
+            color={isDark ? '#3F3F46' : '#D4D4D8'}
             cursorBallColor="#2563EB"
             speed={0.18}
             animationSize={34}

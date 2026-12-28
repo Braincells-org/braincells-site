@@ -25,7 +25,8 @@ import SourceStack from '@/components/reactbits/SourceStack';
 import PeekRating from '@/components/reactbits/PeekRating';
 import { MaskedAvatars } from '@/components/vengeance/masked-avatars';
 import { APPLE_SPRING } from '@/components/SmoothScrollProvider';
-import { CLIANCE_PREVIEW_CATEGORIES, KESTREL_SPECS, PRODUCTS } from '@/content/siteData';
+import { CLIANCE_PREVIEW_CATEGORIES, KESTREL_SPECS, NEXORA_SPECS, PRODUCTS } from '@/content/siteData';
+import { useIsDark } from '@/components/ui/theme-toggle';
 import { GITHUB_ORG_URL } from '@/lib/supabase';
 
 const svgAvatar = (initials: string, bg: string) =>
@@ -35,24 +36,24 @@ const svgAvatar = (initials: string, bg: string) =>
 
 const NEXORA_SOURCES = [
   {
-    publisher: 'Postgres',
-    title: 'Row-Level Security Policies',
-    href: 'https://www.postgresql.org/docs/current/ddl-rowsecurity.html',
-    excerpt: 'Policies restrict row visibility and mutation strictly inside the database engine.',
+    publisher: 'LlamaParse + Vision',
+    title: 'Multi-Modal PDF Extraction',
+    href: '#specs',
+    excerpt: 'LlamaParse & PyMuPDF extract text while Gemini 2.5 Flash writes [VISUAL ANALYSIS] blocks for diagrams, charts, and tables.',
     color: '#0D9488',
   },
   {
-    publisher: 'BrainCells',
-    title: 'Kestrel-126M Architecture',
-    href: '/research',
-    excerpt: '18 layers, d_model = 768, 12Q/4KV GQA, 1,024 context window, 16,384 BPE tokenizer.',
+    publisher: 'FAISS + BM25',
+    title: 'Hybrid Ensemble Retrieval (50/50)',
+    href: '#specs',
+    excerpt: 'all-MiniLM-L6-v2 embeddings + BM25Retriever over 1,200-char chunks (400 overlap), retrieving top k = 6 from each.',
     color: '#2563EB',
   },
   {
-    publisher: 'GitHub',
-    title: 'Braincells-org Repositories',
-    href: GITHUB_ORG_URL,
-    excerpt: 'Public engineering notes, architecture definitions, and platform updates.',
+    publisher: 'Groq · FastAPI',
+    title: 'openai/gpt-oss-20b Inference',
+    href: '#specs',
+    excerpt: 'ChatGroq (temp = 0.1) via LangChain with 5-turn chat memory, Markdown rendering, and 1-hour auto-cleanup.',
     color: '#18181B',
   },
 ];
@@ -82,6 +83,7 @@ const OWL_ACTIONS = [
 ];
 
 export function ProductsIndexPage() {
+  const isDark = useIsDark();
   return (
     <div className="bg-white">
       <section className="mx-auto max-w-6xl px-4 py-28 sm:px-6">
@@ -95,7 +97,7 @@ export function ProductsIndexPage() {
           {PRODUCTS.map((p) => (
             <PixelCard
               key={p.slug}
-              theme="light"
+              theme={isDark ? 'dark' : 'light'}
               colors={p.pixelColors}
               gap={8}
               radius={24}
@@ -142,7 +144,7 @@ export function ProductsIndexPage() {
       <TextLoop
         text="CLIANCE · KESTREL-126M · NEXORA · OWL"
         ribbon
-        ribbonColor="#09090B"
+        ribbonColor={isDark ? '#18181B' : '#09090B'}
         color="#FFFFFF"
       />
     </div>
@@ -150,6 +152,7 @@ export function ProductsIndexPage() {
 }
 
 export function ProductDetailPage() {
+  const isDark = useIsDark();
   const { slug } = useParams<{ slug: string }>();
   const p = PRODUCTS.find((x) => x.slug === slug) ?? PRODUCTS[0];
 
@@ -270,8 +273,8 @@ export function ProductDetailPage() {
                     }
                     decision={scopeDecision}
                     onDecision={(d) => setScopeDecision(d)}
-                    surfaceColor="#FAFAFA"
-                    color="#09090B"
+                    surfaceColor={isDark ? '#18181B' : '#FAFAFA'}
+                    color={isDark ? '#FAFAFA' : '#09090B'}
                     folderColor="#2563EB"
                     className="w-full"
                     style={{ boxShadow: 'none' }}
@@ -374,7 +377,7 @@ export function ProductDetailPage() {
 
               <div className="flex h-full items-center justify-center rounded-[14px] border border-[#E4E4E7] bg-white p-5 lg:col-span-5">
                 <ProfileCard
-                  variant="light"
+                  variant={isDark ? 'pro' : 'light'}
                   accentColor="#6366F1"
                   categoryBadge={selectedCategory.name}
                   verifiedBadge="Cliance Verified"
@@ -413,7 +416,7 @@ export function ProductDetailPage() {
                 <div>
                   <div className="flex items-center justify-between border-b border-[#E4E4E7] pb-3">
                     <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#0D9488]">
-                      Research Synthesis Preview
+                      Multi-Modal RAG Pipeline
                     </span>
                     <LatticeLoader
                       label="Ready"
@@ -425,7 +428,7 @@ export function ProductDetailPage() {
                   </div>
                   <div className="mt-4 rounded-[10px] border border-[#E4E4E7] bg-[#FAFAFA] px-4 py-3 font-mono text-xs text-[#09090B]">
                     <TextType
-                      text={['How does BrainCells enforce plan tiers and model specs?']}
+                      text={['What is the main objective and key chart trend in this PDF?']}
                       prefix="nexora> "
                       prefixColor="#0D9488"
                       cursorStyle="bar"
@@ -434,7 +437,7 @@ export function ProductDetailPage() {
                     />
                   </div>
                   <p className="mt-5 text-sm leading-relaxed text-[#18181B]">
-                    Plan entitlements are evaluated inside Postgres Row-Level Security{' '}
+                    PDFs are parsed with LlamaParse, PyMuPDF, and Gemini 2.5 Flash vision{' '}
                     <button
                       type="button"
                       data-source-chip
@@ -447,7 +450,7 @@ export function ProductDetailPage() {
                     >
                       [1]
                     </button>
-                    . Kestrel-126M uses an 18-layer PyTorch Transformer with grouped-query attention{' '}
+                    . Queries run 50/50 hybrid FAISS + BM25 search across 1,200-char chunks{' '}
                     <button
                       type="button"
                       data-source-chip
@@ -460,7 +463,7 @@ export function ProductDetailPage() {
                     >
                       [2]
                     </button>
-                    , and public engineering updates live in the organization repositories{' '}
+                    , and Groq&apos;s openai/gpt-oss-20b generates grounded answers via FastAPI{' '}
                     <button
                       type="button"
                       data-source-chip
@@ -476,30 +479,38 @@ export function ProductDetailPage() {
                     .
                   </p>
                 </div>
-                <p className="mt-6 border-t border-[#E4E4E7] pt-3 font-mono text-[10px] text-[#71717A]">
-                  Click any citation chip or source card to cross-highlight.
-                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E4E7] pt-3">
+                  <span className="font-mono text-[10px] text-[#71717A]">
+                    Click any pipeline chip or stage card to inspect.
+                  </span>
+                  <Link
+                    to="/pricing"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#0D9488] hover:underline"
+                  >
+                    View plans <ChevronRight className="h-3 w-3" />
+                  </Link>
+                </div>
               </div>
 
               <div className="flex h-full flex-col justify-between rounded-[14px] border border-[#E4E4E7] bg-white p-5 lg:col-span-5">
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#71717A]">
-                  Source Stack
+                  Pipeline Stages
                 </span>
                 <div className="my-auto flex justify-center py-4">
                   <SourceStack
                     key={`nexora-ss-${activeCiteIdx}`}
-                    label="references"
+                    label="stages"
                     defaultOpen
                     defaultIndex={activeCiteIdx}
                     onSourceChange={(i) => setActiveCiteIdx(i)}
                     width={360}
-                    surfaceColor="#FAFAFA"
-                    color="#09090B"
+                    surfaceColor={isDark ? '#18181B' : '#FAFAFA'}
+                    color={isDark ? '#FAFAFA' : '#09090B'}
                     sources={NEXORA_SOURCES}
                   />
                 </div>
                 <p className="border-t border-[#E4E4E7] pt-3 text-center font-mono text-[10px] text-[#71717A]">
-                  Selected: [{activeCiteIdx + 1}] {NEXORA_SOURCES[activeCiteIdx].publisher}
+                  Stage [{activeCiteIdx + 1}] {NEXORA_SOURCES[activeCiteIdx].publisher}
                 </p>
               </div>
             </div>
@@ -618,35 +629,51 @@ export function ProductDetailPage() {
           {p.slug === 'kestrel' ? (
             <>
               {KESTREL_SPECS.map((s) => (
-                <div key={s.label} className="grid grid-cols-2 gap-4 py-4 text-sm">
-                  <span className="font-medium text-[#71717A]">{s.label}</span>
+                <div key={s.label} className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                  <span className="font-medium text-[#52525B]">{s.label}</span>
                   <span className="font-mono text-[#09090B]">
                     {s.value}{' '}
                     <span className="font-sans text-xs text-[#71717A]">· {s.detail}</span>
                   </span>
                 </div>
               ))}
-              <div className="grid grid-cols-2 gap-4 py-4 text-sm">
-                <span className="font-medium text-[#71717A]">Benchmarks</span>
+              <div className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                <span className="font-medium text-[#52525B]">Benchmarks</span>
                 <span className="font-mono text-[#09090B]">Evaluations in progress</span>
+              </div>
+            </>
+          ) : p.slug === 'nexora' ? (
+            <>
+              {NEXORA_SPECS.map((s) => (
+                <div key={s.label} className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                  <span className="font-medium text-[#52525B]">{s.label}</span>
+                  <span className="font-mono text-[#09090B]">
+                    {s.value}{' '}
+                    <span className="font-sans text-xs text-[#71717A]">· {s.detail}</span>
+                  </span>
+                </div>
+              ))}
+              <div className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                <span className="font-medium text-[#52525B]">Availability</span>
+                <span className="font-mono text-[#09090B]">Commercial · BrainCells ID</span>
               </div>
             </>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-4 py-4 text-sm">
-                <span className="font-medium text-[#71717A]">Authentication</span>
+              <div className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                <span className="font-medium text-[#52525B]">Authentication</span>
                 <span className="text-[#09090B]">BrainCells ID (SSO)</span>
               </div>
-              <div className="grid grid-cols-2 gap-4 py-4 text-sm">
-                <span className="font-medium text-[#71717A]">Enforcement</span>
+              <div className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                <span className="font-medium text-[#52525B]">Enforcement</span>
                 <span className="text-[#09090B]">Postgres Row-Level Security</span>
               </div>
-              <div className="grid grid-cols-2 gap-4 py-4 text-sm">
-                <span className="font-medium text-[#71717A]">Stage</span>
+              <div className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                <span className="font-medium text-[#52525B]">Stage</span>
                 <span className="font-mono text-[#09090B]">{p.stage}</span>
               </div>
-              <div className="grid grid-cols-2 gap-4 py-4 text-sm">
-                <span className="font-medium text-[#71717A]">Source & Updates</span>
+              <div className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                <span className="font-medium text-[#52525B]">Source & Updates</span>
                 <a
                   href={GITHUB_ORG_URL}
                   target="_blank"

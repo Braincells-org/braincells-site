@@ -13,7 +13,7 @@ import {
   Search,
   Shield,
 } from 'lucide-react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useApp } from '@/contexts/AppContext';
 
 export function CommandPalette() {
@@ -27,6 +27,10 @@ export function CommandPalette() {
   return (
     <Dialog open={cmdOpen} onOpenChange={setCmdOpen}>
       <DialogContent className="max-w-xl overflow-hidden p-0">
+        <DialogTitle className="sr-only">Command palette</DialogTitle>
+        <DialogDescription className="sr-only">
+          Search and jump to BrainCells products, pricing, docs, or legal policies.
+        </DialogDescription>
         <Command className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:text-[#71717A]">
           <div className="flex items-center border-b border-[#E4E4E7] px-3">
             <Search className="mr-2 h-4 w-4 text-[#71717A]" />

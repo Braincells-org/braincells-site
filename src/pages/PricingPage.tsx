@@ -125,11 +125,12 @@ export function PricingPage() {
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           {/* Monthly / Yearly segmented control with layoutId thumb */}
-          <div className="inline-flex rounded-full border border-[#E4E4E7] bg-[#FAFAFA] p-1">
+          <div role="group" aria-label="Billing cycle" className="inline-flex rounded-full border border-[#E4E4E7] bg-[#FAFAFA] p-1">
             {(['monthly', 'yearly'] as const).map((b) => (
               <button
                 key={b}
                 type="button"
+                aria-pressed={billing === b}
                 onClick={() => setBilling(b)}
                 className={`relative rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
                   billing === b ? 'text-[#09090B]' : 'text-[#71717A]'
@@ -148,11 +149,12 @@ export function PricingPage() {
           </div>
 
           {/* INR / USD segmented control with layoutId thumb */}
-          <div className="inline-flex rounded-full border border-[#E4E4E7] bg-[#FAFAFA] p-1 font-mono text-xs">
+          <div role="group" aria-label="Currency" className="inline-flex rounded-full border border-[#E4E4E7] bg-[#FAFAFA] p-1 font-mono text-xs">
             {(['INR', 'USD'] as const).map((c) => (
               <button
                 key={c}
                 type="button"
+                aria-pressed={currency === c}
                 onClick={() => setCurrency(c)}
                 className={`relative rounded-full px-4 py-1.5 font-medium transition-colors ${
                   currency === c ? 'text-[#09090B]' : 'text-[#71717A]'
@@ -244,7 +246,7 @@ export function PricingPage() {
                   {(['free', 'core', 'plus', 'pro'] as const).map((t) => {
                     const v = r[t];
                     return (
-                      <td key={t} className="py-3.5 font-mono text-[#71717A]">
+                      <td key={t} className="py-3.5 font-mono tabular-nums text-[#71717A]">
                         {v === true ? (
                           <Check className="h-4 w-4 text-[#059669]" />
                         ) : v === false ? (

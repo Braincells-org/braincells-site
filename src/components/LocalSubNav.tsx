@@ -34,7 +34,7 @@ export function LocalSubNav({
         </div>
 
         <div className="flex items-center gap-5">
-          <nav className="hidden items-center gap-5 sm:flex">
+          <nav aria-label={`${title} section navigation`} className="hidden items-center gap-5 sm:flex">
             {links.map((l) =>
               l.href.startsWith('#') ? (
                 <a

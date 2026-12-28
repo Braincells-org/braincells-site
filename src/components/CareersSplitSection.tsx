@@ -109,7 +109,7 @@ export function CareersSplitSection() {
                     exit={{ opacity: 0, x: -8 }}
                     transition={SPLIT_SPRING}
                     onClick={() => setOpen(false)}
-                    className="rounded-full border border-[#E4E4E7] bg-[#FAFAFA] px-4 py-2 text-xs font-medium text-[#71717A] transition-colors hover:border-[#D4D4D8] hover:text-[#09090B]"
+                    className="rounded-full border border-[#E4E4E7] bg-white px-4 py-2 text-xs font-medium text-[#52525B] transition-colors hover:border-[#D4D4D8] hover:text-[#09090B]"
                   >
                     Close
                   </motion.button>
@@ -173,25 +173,25 @@ export function CareersSplitSection() {
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label>Name</Label>
-                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+                <Label htmlFor="career-name">Name</Label>
+                <Input id="career-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
               </div>
               <div className="space-y-1.5">
-                <Label>Email</Label>
-                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@domain.com" />
+                <Label htmlFor="career-email">Email</Label>
+                <Input id="career-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@domain.com" />
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>Role</Label>
-              <Input value={selectedRole ?? ''} readOnly className="bg-[#FAFAFA]" />
+              <Label htmlFor="career-role">Role</Label>
+              <Input id="career-role" value={selectedRole ?? ''} readOnly className="bg-[#FAFAFA]" />
             </div>
             <div className="space-y-1.5">
-              <Label>Portfolio / GitHub URL</Label>
-              <Input value={portfolio} onChange={(e) => setPortfolio(e.target.value)} placeholder="https://github.com/..." />
+              <Label htmlFor="career-portfolio">Portfolio / GitHub URL</Label>
+              <Input id="career-portfolio" value={portfolio} onChange={(e) => setPortfolio(e.target.value)} placeholder="https://github.com/..." />
             </div>
             <div className="space-y-1.5">
-              <Label>Note</Label>
-              <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="What have you built recently?" />
+              <Label htmlFor="career-note">Note</Label>
+              <Textarea id="career-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="What have you built recently?" />
             </div>
             <div className="rounded-[12px] border border-[#E4E4E7] bg-[#FAFAFA] px-4 py-3 text-xs leading-relaxed text-[#71717A]">
               {isSupabaseConfigured ? (

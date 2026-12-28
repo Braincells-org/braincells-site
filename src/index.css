@@ -29,9 +29,17 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scrollbar-color: #D4D4D8 transparent;
+    scrollbar-width: thin;
   }
   body {
     overflow-x: hidden;
+  }
+  input, textarea {
+    caret-color: #2563EB;
+  }
+  a {
+    text-underline-offset: 0.18em;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
@@ -55,7 +63,7 @@
   line-height: 1.2;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #71717A;
+  color: #52525B;
 }
 
 .bc-link-arrow svg {
@@ -68,6 +76,150 @@
   .bc-link-arrow:hover svg {
     transform: none;
   }
+}
+
+/* Full-site dark mode (unlayered so it reliably overrides Tailwind utilities across every page) */
+html.dark {
+  background-color: #09090B;
+  color: #FAFAFA;
+  color-scheme: dark;
+  scrollbar-color: #3F3F46 transparent;
+}
+html.dark body {
+  background-color: #09090B;
+  color: #FAFAFA;
+}
+html.dark .bg-white {
+  background-color: #09090B;
+}
+html.dark .bg-white\/80 {
+  background-color: rgba(9, 9, 11, 0.82);
+}
+html.dark .bg-white\/92 {
+  background-color: rgba(9, 9, 11, 0.92);
+}
+html.dark .bg-white\/95 {
+  background-color: rgba(9, 9, 11, 0.95);
+}
+html.dark .bg-\[\#FAFAFA\] {
+  background-color: #111114;
+}
+html.dark .bg-\[\#F4F4F5\] {
+  background-color: #18181B;
+}
+html.dark .border-\[\#E4E4E7\],
+html.dark .border-\[\#E4E4E7\]\/80,
+html.dark .divide-\[\#E4E4E7\] > :not(:first-child) {
+  border-color: #27272A;
+}
+html.dark .ring-\[\#E4E4E7\] {
+  --tw-ring-color: #27272A;
+}
+html.dark .text-\[\#09090B\] {
+  color: #FAFAFA;
+}
+html.dark .text-\[\#18181B\] {
+  color: #E4E4E7;
+}
+html.dark .text-\[\#52525B\],
+html.dark .text-\[\#71717A\] {
+  color: #A1A1AA;
+}
+html.dark .bc-eyebrow {
+  color: #A1A1AA;
+}
+html.dark a:hover.hover\:text-\[\#09090B\],
+html.dark button:hover.hover\:text-\[\#09090B\] {
+  color: #FAFAFA;
+}
+html.dark .hover\:bg-\[\#FAFAFA\]:hover {
+  background-color: #18181B;
+}
+html.dark .hover\:bg-white:hover {
+  background-color: #18181B;
+}
+html.dark .hover\:border-\[\#09090B\]:hover {
+  border-color: #FAFAFA;
+}
+html.dark .hover\:border-\[\#D4D4D8\]:hover {
+  border-color: #3F3F46;
+}
+html.dark .border-\[\#D4D4D8\] {
+  border-color: #3F3F46;
+}
+html.dark kbd {
+  background-color: #18181B;
+  border-color: #3F3F46;
+  color: #D4D4D8;
+}
+html.dark [role="dialog"] .bg-white,
+html.dark [role="dialog"] {
+  background-color: #111114;
+  border-color: #27272A;
+}
+html.dark .bg-white.rounded-full {
+  background-color: #18181B;
+}
+html.dark button.bg-\[\#09090B\].text-white,
+html.dark a.bg-\[\#09090B\].text-white {
+  background-color: #FAFAFA;
+  color: #09090B;
+}
+html.dark button.bg-\[\#09090B\].text-white:hover,
+html.dark a.bg-\[\#09090B\].text-white:hover {
+  background-color: #E4E4E7;
+}
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #111114;
+  border-color: #27272A;
+  color: #FAFAFA;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #71717A;
+}
+html.dark footer {
+  background-color: #050507;
+  border-top: 1px solid #27272A;
+}
+
+/* Liquid Glass Navbar (Apple-style frosted shell + gliding lens) */
+.bc-liquid-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 244, 245, 0.56) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    0 2px 6px rgba(9, 9, 11, 0.06),
+    0 10px 26px -10px rgba(9, 9, 11, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(9, 9, 11, 0.06);
+}
+html.dark .bc-liquid-glass {
+  background: linear-gradient(180deg, rgba(39, 39, 42, 0.62) 0%, rgba(17, 17, 20, 0.52) 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.45),
+    0 12px 28px -10px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+.bc-liquid-lens {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(244, 244, 245, 0.78) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 1px 3px rgba(9, 9, 11, 0.1),
+    0 4px 10px -2px rgba(9, 9, 11, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+html.dark .bc-liquid-lens {
+  background: linear-gradient(180deg, rgba(63, 63, 70, 0.78) 0%, rgba(39, 39, 42, 0.65) 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
 }
 
 .tabular-nums {

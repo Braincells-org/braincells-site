@@ -19,8 +19,16 @@ import { DashboardBillingPage, DashboardDeveloperPage, DashboardOverviewPage, Da
 function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-white pt-12">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-[#09090B] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-white"
+      >
+        Skip to main content
+      </a>
       <SiteHeader />
-      <main className="flex-1"><Outlet /></main>
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+        <Outlet />
+      </main>
       <SiteFooter />
     </div>
   );

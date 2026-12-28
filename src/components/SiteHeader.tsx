@@ -1,18 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronRight, Menu, X } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronRight,
+  CreditCard,
+  FlaskConical,
+  Home,
+  Layers,
+  LifeBuoy,
+  Menu,
+  X,
+} from 'lucide-react';
 import { BrainCellsLogo } from '@/components/BrandLogo';
-import { APPLE_SPRING } from '@/components/SmoothScrollProvider';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { LiquidGlassNavbar, type LiquidNavItem } from '@/components/ui/liquid-glass-navbar';
 import { PRODUCTS } from '@/content/siteData';
-import { cn } from '@/lib/utils';
 
-const CENTER_LINKS = [
-  { label: 'Products', to: '/products', hasCurtain: true },
-  { label: 'Research', to: '/research' },
-  { label: 'Pricing', to: '/pricing' },
-  { label: 'Docs', to: '/docs' },
-  { label: 'Support', to: '/support' },
+const CENTER_LINKS: LiquidNavItem[] = [
+  { label: 'Home', to: '/', icon: Home },
+  { label: 'Products', to: '/products', icon: Layers, hasCurtain: true },
+  { label: 'Research', to: '/research', icon: FlaskConical },
+  { label: 'Pricing', to: '/pricing', icon: CreditCard },
+  { label: 'Docs', to: '/docs', icon: BookOpen },
+  { label: 'Support', to: '/support', icon: LifeBuoy },
 ];
 
 export function SiteHeader() {
@@ -20,6 +31,17 @@ export function SiteHeader() {
   const navigate = useNavigate();
   const [curtainOpen, setCurtainOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setCurtainOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const handleExplore = () => {
     setCurtainOpen(false);
@@ -36,7 +58,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className="fixed inset-x-0 top-0 z-40 h-12 border-b border-[#E4E4E7]/80 bg-white/80 backdrop-blur-xl saturate-150"
+      className="fixed inset-x-0 top-0 z-40 h-12 border-b border-[#E4E4E7]/80 bg-white/80 backdrop-blur-xl saturate-150 dark:border-[#27272A]/80 dark:bg-[#09090B]/80"
       onMouseLeave={() => setCurtainOpen(false)}
     >
       <div className="mx-auto flex h-12 max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -48,35 +70,15 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        {/* Center: Apple-slim links with layoutId active indicator */}
-        <nav className="hidden items-center gap-1 md:flex">
-          {CENTER_LINKS.map((item) => {
-            const active = location.pathname.startsWith(item.to);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                onMouseEnter={() => setCurtainOpen(Boolean(item.hasCurtain))}
-                onClick={() => setCurtainOpen(false)}
-                className={cn(
-                  'relative rounded-full px-3.5 py-1 text-[13px] font-medium transition-colors',
-                  active ? 'text-[#09090B]' : 'text-[#71717A] hover:text-[#09090B]'
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="apple-nav-pill"
-                    transition={APPLE_SPRING}
-                    className="absolute inset-0 -z-10 rounded-full bg-[#FAFAFA] ring-1 ring-[#E4E4E7]"
-                  />
-                )}
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        {/* Center: Liquid Glass Navbar */}
+        <div className="hidden md:flex">
+          <LiquidGlassNavbar
+            items={CENTER_LINKS}
+            onHoverItem={(item) => setCurtainOpen(Boolean(item?.hasCurtain))}
+          />
+        </div>
 
-        {/* Right: Emerald /status dot + Contact + Explore pill (ZERO Log in / Get started) */}
+        {/* Right: Emerald /status dot + Contact + ThemeToggle + Explore pill */}
         <div className="hidden items-center gap-3 md:flex">
           <Link
             to="/status"
@@ -92,6 +94,7 @@ export function SiteHeader() {
           >
             Contact
           </Link>
+          <ThemeToggle />
           <button
             type="button"
             onClick={handleExplore}
@@ -106,6 +109,8 @@ export function SiteHeader() {
           className="flex h-11 w-11 items-center justify-center rounded-lg text-[#09090B] md:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label="Toggle menu"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-menu"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
@@ -153,6 +158,7 @@ export function SiteHeader() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id="mobile-nav-menu"
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
@@ -169,11 +175,12 @@ export function SiteHeader() {
                   {item.label}
                 </Link>
               ))}
-              <div className="mt-2 border-t border-[#E4E4E7] pt-3">
+              <div className="mt-2 flex items-center gap-3 border-t border-[#E4E4E7] pt-3">
+                <ThemeToggle />
                 <button
                   type="button"
                   onClick={handleExplore}
-                  className="flex h-11 w-full items-center justify-center rounded-full bg-[#09090B] text-xs font-medium text-white"
+                  className="flex h-11 flex-1 items-center justify-center rounded-full bg-[#09090B] text-xs font-medium text-white"
                 >
                   Explore
                 </button>

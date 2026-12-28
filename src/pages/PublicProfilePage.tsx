@@ -6,6 +6,7 @@ import { MaskedAvatars } from '@/components/vengeance/masked-avatars';
 import { Badge } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
 import { useApp } from '@/contexts/AppContext';
+import { useIsDark } from '@/components/ui/theme-toggle';
 import { hasTier } from '@/lib/entitlements';
 import { CLIANCE_PREVIEW_CATEGORIES } from '@/content/siteData';
 
@@ -16,6 +17,7 @@ export function PublicProfilePage() {
   const { handle } = useParams<{ handle: string }>();
   const navigate = useNavigate();
   const { profile } = useApp();
+  const isDark = useIsDark();
   const h = (handle ?? profile.handle).replace(/^@/, '');
   const pro = hasTier(profile.planTier, 'pro');
   const initials = (profile.displayName || 'BC').slice(0, 2).toUpperCase();
@@ -25,7 +27,7 @@ export function PublicProfilePage() {
       <div className="grid items-stretch gap-6 md:grid-cols-12">
         <div className="flex justify-center md:col-span-6">
           <ProfileCard
-            variant={pro ? 'pro' : 'light'}
+            variant={pro || isDark ? 'pro' : 'light'}
             initials={initials}
             categoryBadge={pro ? 'Pro Pass' : 'BrainCells ID'}
             verifiedBadge={pro ? 'Verified' : undefined}
@@ -40,7 +42,7 @@ export function PublicProfilePage() {
           />
         </div>
         <div className="md:col-span-6">
-          <PixelCard theme="light" colors="#2563eb,#6366f1,#93c5fd" radius={20} className="h-full min-h-[240px] w-full">
+          <PixelCard theme={isDark ? 'dark' : 'light'} colors="#2563eb,#6366f1,#93c5fd" radius={20} className="h-full min-h-[240px] w-full">
             <div className="relative z-10 flex h-full flex-col justify-between p-6">
               <div>
                 <Badge variant={pro ? 'emerald' : 'default'}>{profile.planTier.toUpperCase()}</Badge>

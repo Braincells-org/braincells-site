@@ -85,7 +85,7 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 divide-y divide-[#27272A] sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7">
           {FOOTER_COLUMNS.map((col) => (
             <div key={col.title} className="p-8 lg:p-12">
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#71717A]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#A1A1AA]">
                 {col.title}
               </p>
               <ul className="mt-5 space-y-3">
@@ -134,7 +134,7 @@ export function SiteFooter() {
       {/* Bottom Utility Strip */}
       <div className="border-t border-[#27272A]">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-8 py-5">
-          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#71717A]">
+          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#A1A1AA]">
             <span>© 2026 BrainCells</span>
             <span>·</span>
             <span>Built from scratch.</span>
