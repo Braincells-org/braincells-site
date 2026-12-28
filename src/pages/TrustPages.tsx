@@ -244,8 +244,11 @@ export function AboutPage() {
       <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
-            <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#71717A]">About</p>
+            <p className="bc-eyebrow">About</p>
             <FoldText text="Quiet software built from first principles." hoverRefold fontSize="2.5rem" fontWeight={600} color="#09090B" className="mt-2" />
+            <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-[#52525B]">
+              Focused products, owned end-to-end from PyTorch kernels to interface craft.
+            </p>
           </div>
           <div className="space-y-12 lg:col-span-8">
             <TeamRevealGrid
@@ -253,9 +256,10 @@ export function AboutPage() {
               title="Built by BrainCells"
               description="The leadership team behind Cliance, Kestrel-126M, Nexora, and Owl."
               members={TEAM_ROSTER}
+              className="max-w-none px-0 py-0 sm:px-0"
             />
             <div className="overflow-hidden rounded-[24px] border border-[#E4E4E7] bg-[#FAFAFA] p-3">
-              <div className="relative h-[280px] overflow-hidden rounded-[14px] border border-[#E4E4E7] bg-white sm:h-[320px]">
+              <div className="relative h-[280px] overflow-hidden rounded-[12px] border border-[#E4E4E7] bg-white sm:h-[320px]">
                 <MetaBalls
                   variant="solid"
                   motion="orbit"

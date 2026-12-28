@@ -112,13 +112,16 @@ export function PricingPage() {
       />
 
       {/* Unified Light Canvas Header & Segmented Controls */}
-      <section className="mx-auto max-w-6xl px-4 pt-16 pb-10 text-center sm:px-6">
-        <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#71717A]">
+      <section className="mx-auto max-w-[1160px] px-4 pt-16 pb-10 text-center sm:px-6">
+        <p className="bc-eyebrow">
           Unified Subscription
         </p>
-        <h1 className="mt-3 font-display text-[clamp(2.5rem,5vw,3.5rem)] font-semibold tracking-[-0.04em] text-[#09090B]">
+        <h1 className="mt-3 font-display text-[clamp(2.5rem,5vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-[#09090B]">
           One plan for every BrainCells app.
         </h1>
+        <p className="mx-auto mt-4 max-w-[52ch] text-base leading-relaxed text-[#52525B]">
+          Start free and upgrade when you need higher quotas, verified badges, or priority inference.
+        </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           {/* Monthly / Yearly segmented control with layoutId thumb */}
@@ -168,8 +171,8 @@ export function PricingPage() {
           </div>
         </div>
 
-        {/* Compact Free ₹0 strip (no checkout required) */}
-        <div className="mx-auto mt-8 flex max-w-4xl flex-col items-center justify-between gap-3 rounded-[20px] border border-[#E4E4E7] bg-[#FAFAFA] px-6 py-4 sm:flex-row">
+        {/* Compact Free ₹0 strip aligned flush with PricingTiers 3-column grid (1128px) */}
+        <div className="mx-auto mt-10 flex w-full max-w-[1128px] flex-col items-center justify-between gap-3 rounded-[20px] border border-[#E4E4E7] bg-[#FAFAFA] px-6 py-4 sm:flex-row">
           <div className="flex flex-wrap items-center gap-3 text-left">
             <Badge>FREE</Badge>
             <span className="font-display text-lg font-semibold tabular-nums text-[#09090B]">
@@ -217,9 +220,10 @@ export function PricingPage() {
         />
       </div>
 
-      {/* Clean Hairline Comparison Table */}
-      <section id="compare" className="mx-auto max-w-5xl px-4 py-24 sm:px-6">
-        <h2 className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#09090B]">
+      {/* Clean Hairline Comparison Table aligned to 1128px */}
+      <section id="compare" className="mx-auto max-w-[1160px] px-4 py-24 sm:px-6">
+        <p className="bc-eyebrow">Details</p>
+        <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#09090B]">
           Compare plans
         </h2>
         <div className="mt-6 overflow-x-auto border-y border-[#E4E4E7]">
@@ -260,9 +264,10 @@ export function PricingPage() {
         </div>
       </section>
 
-      {/* Billing FAQ */}
-      <section id="faq" className="mx-auto max-w-4xl px-4 pb-24 sm:px-6">
-        <h2 className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#09090B]">
+      {/* Billing FAQ aligned to 1128px */}
+      <section id="faq" className="mx-auto max-w-[1160px] px-4 pb-28 sm:px-6">
+        <p className="bc-eyebrow">Billing</p>
+        <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#09090B]">
           FAQ
         </h2>
         <div className="mt-6 divide-y divide-[#E4E4E7] border-y border-[#E4E4E7]">
@@ -280,9 +285,9 @@ export function PricingPage() {
               'Yes. One BrainCells subscription applies your tier across Cliance, Kestrel-126M, Nexora, and Owl.',
             ],
           ].map(([q, a]) => (
-            <div key={q} className="py-5">
-              <p className="text-sm font-medium text-[#09090B]">{q}</p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#71717A]">{a}</p>
+            <div key={q} className="grid gap-2 py-6 md:grid-cols-12 md:gap-8">
+              <p className="text-sm font-medium text-[#09090B] md:col-span-5">{q}</p>
+              <p className="text-sm leading-relaxed text-[#52525B] md:col-span-7">{a}</p>
             </div>
           ))}
         </div>

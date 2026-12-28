@@ -33,9 +33,9 @@ export function CareersSplitSection() {
   return (
     <section
       id="careers"
-      className="overflow-x-clip border-y border-[#E4E4E7] bg-white py-28 sm:py-36"
+      className="overflow-x-clip border-y border-[#E4E4E7] bg-[#FAFAFA] py-28 sm:py-36"
     >
-      <div className="mx-auto max-w-5xl px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <motion.div
           layout
           transition={SPLIT_SPRING}
@@ -51,11 +51,11 @@ export function CareersSplitSection() {
             transition={SPLIT_SPRING}
             className={
               open
-                ? 'flex w-full shrink-0 flex-col items-start text-left md:w-[290px]'
+                ? 'flex w-full shrink-0 flex-col items-start text-left md:w-[320px]'
                 : 'flex flex-col items-center text-center'
             }
           >
-            <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#71717A]">
+            <p className="bc-eyebrow">
               Careers
             </p>
             <motion.h2
@@ -63,23 +63,27 @@ export function CareersSplitSection() {
               transition={SPLIT_SPRING}
               className={
                 open
-                  ? 'mt-2 font-display text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-[#09090B]'
-                  : 'mt-3 font-display text-[clamp(2.1rem,4.5vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#09090B]'
+                  ? 'mt-3 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#09090B]'
+                  : 'mt-3 max-w-2xl font-display text-[clamp(2.2rem,4.2vw,3.1rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#09090B]'
               }
             >
               Build what comes next with us.
             </motion.h2>
 
-            {open && (
+            {open ? (
               <motion.p
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 6 }}
                 transition={{ duration: 0.25 }}
-                className="mt-3 text-sm text-[#71717A]"
+                className="mt-3 text-sm leading-relaxed text-[#52525B]"
               >
-                Open roles across BrainCells.
+                Open remote roles across engineering, design, research, and media.
               </motion.p>
+            ) : (
+              <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-[#52525B]">
+                Remote roles across BrainCells platforms and research.
+              </p>
             )}
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -123,13 +127,13 @@ export function CareersSplitSection() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 80 }}
                 transition={SPLIT_SPRING}
-                className="w-full min-w-0 flex-1 rounded-[24px] border border-[#E4E4E7] bg-[#FAFAFA] p-3"
+                className="w-full min-w-0 flex-1 rounded-[24px] border border-[#E4E4E7] bg-white p-3"
               >
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   {ROLES.map((role) => (
                     <div
                       key={role.title}
-                      className="group flex flex-col justify-between gap-3 rounded-[14px] border border-[#E4E4E7] bg-white px-5 py-4 transition-colors duration-150 hover:border-[#D4D4D8] sm:flex-row sm:items-center"
+                      className="group flex flex-col justify-between gap-3 rounded-[12px] border border-[#E4E4E7] bg-[#FAFAFA] px-5 py-4 transition-colors duration-150 hover:border-[#D4D4D8] hover:bg-white sm:flex-row sm:items-center"
                     >
                       <div className="min-w-0">
                         <p className="font-display text-sm font-semibold text-[#09090B]">

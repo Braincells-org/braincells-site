@@ -299,7 +299,7 @@ export function CheckoutPage() {
 
   return (
     <div className="min-h-[calc(100vh-3rem)] bg-white">
-      <div className="mx-auto max-w-5xl px-6 py-12">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <Link

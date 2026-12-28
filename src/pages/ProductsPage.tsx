@@ -85,11 +85,11 @@ export function ProductsIndexPage() {
   return (
     <div className="bg-white">
       <section className="mx-auto max-w-6xl px-4 py-28 sm:px-6">
-        <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#71717A]">Products</p>
+        <p className="bc-eyebrow">Products</p>
         <BlurText
           text="Four tools. One BrainCells ID."
           animateBy="words"
-          className="mt-3 max-w-2xl font-display text-[clamp(2.5rem,5vw,3.75rem)] font-semibold tracking-[-0.04em] text-[#09090B]"
+          className="mt-3 max-w-2xl font-display text-[clamp(2.5rem,5vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-[#09090B]"
         />
         <div className="mt-14 grid gap-6 md:grid-cols-2">
           {PRODUCTS.map((p) => (
@@ -119,7 +119,7 @@ export function ProductsIndexPage() {
                 <div className="flex flex-wrap items-center gap-5">
                   <Link
                     to={`/products/${p.slug}`}
-                    className="inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline"
+                    className="bc-link-arrow inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline"
                   >
                     Explore {p.name} <ChevronRight className="h-4 w-4" />
                   </Link>
@@ -212,7 +212,7 @@ export function ProductDetailPage() {
       </section>
 
       {/* 2. Single-Border Unified Stage Frame (NO double borders!) */}
-      <section className="mx-auto max-w-5xl px-4 pb-20 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
         <div className="w-full rounded-[24px] border border-[#E4E4E7] bg-[#FAFAFA] p-4 sm:p-6">
           {/* /products/kestrel */}
           {p.slug === 'kestrel' && (
@@ -591,9 +591,9 @@ export function ProductDetailPage() {
         </div>
       </section>
 
-      {/* 3. Consistent 3-Column Feature Bento (zero blurry drop shadows) */}
+      {/* 3. Consistent 3-Column Feature Bento (aligned to max-w-6xl) */}
       <section id="features" className="border-y border-[#E4E4E7] bg-[#FAFAFA] py-24">
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-5 px-4 sm:px-6 md:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 sm:px-6 md:grid-cols-3">
           {p.highlights.map((h, i) => (
             <div
               key={h}
@@ -608,9 +608,10 @@ export function ProductDetailPage() {
         </div>
       </section>
 
-      {/* 4. Consistent 2-Column Hairline Tech Specs Table */}
-      <section id="specs" className="mx-auto max-w-4xl px-4 py-24 sm:px-6">
-        <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#09090B]">
+      {/* 4. Consistent 2-Column Hairline Tech Specs Table (aligned to max-w-6xl) */}
+      <section id="specs" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+        <p className="bc-eyebrow">Specifications</p>
+        <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#09090B]">
           Technical Specifications
         </h2>
         <div className="mt-8 divide-y divide-[#E4E4E7] border-y border-[#E4E4E7]">

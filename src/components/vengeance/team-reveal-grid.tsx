@@ -127,7 +127,7 @@ export function TeamRevealGrid({
     <section className={cn('mx-auto w-full max-w-6xl px-4 py-14 sm:px-6', className)} {...props}>
       <div className="mb-12 text-center">
         {eyebrow && (
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#71717A]">
+          <p className="bc-eyebrow">
             {eyebrow}
           </p>
         )}
@@ -148,7 +148,7 @@ export function TeamRevealGrid({
           </svg>
         </h2>
         {description && (
-          <p className="mx-auto mt-3 max-w-[54ch] text-sm leading-relaxed text-[#71717A] sm:text-base">
+          <p className="mx-auto mt-3 max-w-[54ch] text-sm leading-relaxed text-[#52525B] sm:text-base">
             {description}
           </p>
         )}

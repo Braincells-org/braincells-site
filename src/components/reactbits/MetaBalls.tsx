@@ -578,6 +578,7 @@ const MetaBalls = ({
       if (resizePending) {
         resizePending = false;
         applyResize();
+        dirty = true;
       }
       if (!visible) return;
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
