@@ -111,8 +111,8 @@ export function PricingPage() {
         ]}
       />
 
-      {/* Unified Light Canvas Header & Segmented Controls */}
-      <section className="mx-auto max-w-[1160px] px-4 pt-16 pb-10 text-center sm:px-6">
+      {/* Unified Light Canvas Header & Segmented Controls (exact 1128px inner width) */}
+      <section className="mx-auto max-w-[1160px] px-4 pt-16 pb-10 text-center">
         <p className="bc-eyebrow">
           Unified Subscription
         </p>
@@ -220,8 +220,8 @@ export function PricingPage() {
         />
       </div>
 
-      {/* Clean Hairline Comparison Table aligned to 1128px */}
-      <section id="compare" className="mx-auto max-w-[1160px] px-4 py-24 sm:px-6">
+      {/* Clean Hairline Comparison Table aligned flush to PricingTiers (1128px) */}
+      <section id="compare" className="mx-auto max-w-[1160px] px-4 py-24">
         <p className="bc-eyebrow">Details</p>
         <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#09090B]">
           Compare plans
@@ -264,8 +264,8 @@ export function PricingPage() {
         </div>
       </section>
 
-      {/* Billing FAQ aligned to 1128px */}
-      <section id="faq" className="mx-auto max-w-[1160px] px-4 pb-28 sm:px-6">
+      {/* Billing FAQ aligned flush to PricingTiers (1128px) */}
+      <section id="faq" className="mx-auto max-w-[1160px] px-4 pb-28">
         <p className="bc-eyebrow">Billing</p>
         <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#09090B]">
           FAQ

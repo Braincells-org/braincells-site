@@ -327,7 +327,7 @@ export function HomePage() {
                   Explore Nexora <ChevronRight className="h-4 w-4" />
                 </Link>
               </div>
-              <div className="mt-auto flex min-h-[172px] items-center justify-center rounded-[16px] border border-[#E4E4E7] bg-white p-5">
+              <div className="mt-auto flex min-h-[176px] items-center justify-center rounded-[16px] border border-[#E4E4E7] bg-white p-5">
                 <SourceStack
                   label="references"
                   width={360}
@@ -354,7 +354,7 @@ export function HomePage() {
                   Explore Owl <ChevronRight className="h-4 w-4" />
                 </Link>
               </div>
-              <div className="mt-auto flex min-h-[172px] flex-col justify-center space-y-2.5 rounded-[16px] border border-[#E4E4E7] bg-white p-5">
+              <div className="mt-auto flex min-h-[176px] flex-col justify-center space-y-2.5 rounded-[16px] border border-[#E4E4E7] bg-white p-5">
                 {['Single-session BrainCells ID SSO', 'Keyboard-first ⌘K command workflow', 'Shared unified preferences'].map((line) => (
                   <div key={line} className="flex items-center justify-between rounded-[10px] border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 py-2.5 text-xs font-medium text-[#09090B]">
                     <span>{line}</span>
