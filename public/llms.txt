@@ -1,0 +1,27 @@
+# BrainCells
+
+> Independent software and AI organization building Cliance, Kestrel-126M, Nexora, and Owl — unified under a single BrainCells ID.
+
+## Products
+- [All Products](https://braincells-org.pages.dev/products): Product overview and ecosystem comparison.
+- [Cliance](https://braincells-org.pages.dev/products/cliance): Freelancing marketplace with category filters and star-based ranking workflows (live preview at https://cliance.onrender.com).
+- [Kestrel-126M](https://braincells-org.pages.dev/products/kestrel): Custom decoder-only Transformer SLM built from scratch in PyTorch (~126M params, 18 layers, d_model=768, 12Q/4KV GQA, 1,024-token RoPE context, 16,384 BPE tokenizer, RMSNorm, SwiGLU; evaluations in progress).
+- [Nexora](https://braincells-org.pages.dev/products/nexora): Research assistant workspace with source-linked citations.
+- [Owl](https://braincells-org.pages.dev/products/owl): Focused daily web workspace built on BrainCells ID.
+
+## Courses & Credentials
+- [Courses](https://braincells-org.pages.dev/courses): Engineering guides and interactive Cluster 01 portfolio studio.
+- [Cluster 01: Build and Ship Your Portfolio](https://braincells-org.pages.dev/courses/build-ship-portfolio): Hands-on React + Tailwind v4 portfolio course.
+- [Inside Kestrel-126M](https://braincells-org.pages.dev/courses/kestrel-architecture): Decoder-only architecture walkthrough.
+- [Postgres RLS Entitlements](https://braincells-org.pages.dev/courses/postgres-rls): Multi-tenant security in PostgreSQL.
+- [Razorpay Checkout Verification](https://braincells-org.pages.dev/courses/razorpay-checkout): Minor-unit pricing and HMAC webhook verification.
+- [Verify Certificate](https://braincells-org.pages.dev/verify-certificate): Public exact-match certificate verification.
+
+## Docs, Research & Policies
+- [Docs](https://braincells-org.pages.dev/docs): Technical guides and multi-language API snippets.
+- [Research](https://braincells-org.pages.dev/research): Kestrel-126M model card and citations.
+- [Status](https://braincells-org.pages.dev/status): Honest pre-launch service status.
+- [Security](https://braincells-org.pages.dev/security): Security posture and RFC 9116 disclosure policy.
+- [Pricing](https://braincells-org.pages.dev/pricing): Free, Core, Plus, Pro, and Enterprise tiers.
+- [Legal](https://braincells-org.pages.dev/legal/privacy): Privacy, Terms, Refunds, and Digital Delivery policies.
+- [Contact](https://braincells-org.pages.dev/contact): Operated by Prakhar Verma (braincells.organization@gmail.com).

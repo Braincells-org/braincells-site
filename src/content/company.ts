@@ -17,6 +17,11 @@ export const COMPANY = {
   lastUpdated: 'December 2026',
 } as const;
 
+export const LEGAL_VERSIONS = {
+  terms: '2026-12-29',
+  privacy: '2026-12-29',
+} as const;
+
 export function hasConfiguredSupportEmail(): boolean {
   return Boolean(COMPANY.supportEmail) && !COMPANY.supportEmail.startsWith('[') && COMPANY.supportEmail.includes('@');
 }

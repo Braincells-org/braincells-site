@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ChevronRight, ExternalLink, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ChevronRight, ExternalLink } from 'lucide-react';
 import CursorGrid from '@/components/reactbits/CursorGrid';
 import BlurText from '@/components/reactbits/BlurText';
 import RotatingText from '@/components/reactbits/RotatingText';
@@ -10,12 +10,11 @@ import PixelCard from '@/components/reactbits/PixelCard';
 import ScrollVelocity from '@/components/reactbits/ScrollVelocity';
 import TextType from '@/components/reactbits/TextType';
 import LatticeLoader from '@/components/reactbits/LatticeLoader';
-import AgentGate from '@/components/reactbits/AgentGate';
 import SourceStack from '@/components/reactbits/SourceStack';
-import PeekRating from '@/components/reactbits/PeekRating';
 import MetaBalls from '@/components/reactbits/MetaBalls';
 import LogoLoop, { type LogoItem } from '@/components/reactbits/LogoLoop';
 import { CareersSplitSection } from '@/components/CareersSplitSection';
+import { OfficeMapSection } from '@/components/OfficeMapSection';
 import { TeamRevealGrid } from '@/components/vengeance/team-reveal-grid';
 import { ReactLogo } from '@/components/vengeance/react-logo';
 import { TypescriptLogo } from '@/components/vengeance/typescript-logo';
@@ -239,20 +238,28 @@ export function HomePage() {
                     deleteMode="select"
                   />
                 </div>
-                <AgentGate
-                  title="Approve Inference Scope"
-                  description="Preview scoped permissions for /v1/kestrel/complete."
-                  icon={
-                    <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#2563EB]/10 text-[#2563EB]">
-                      <ShieldCheck className="h-5 w-5" />
-                    </span>
-                  }
-                  surfaceColor="#FAFAFA"
-                  color="#09090B"
-                  folderColor="#2563EB"
-                  className="w-full max-w-full"
-                  style={{ boxShadow: 'none' }}
-                />
+                <div className="rounded-[12px] border border-[#E4E4E7] bg-[#FAFAFA] p-4">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#71717A]">
+                    Architecture Pipeline
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {[
+                      '16,384 BPE Tokenizer',
+                      '18 Pre-Norm Layers (RMSNorm · SwiGLU)',
+                      'GQA (12Q / 4KV) + RoPE',
+                      '1,024 Context',
+                    ].map((step, i, arr) => (
+                      <React.Fragment key={step}>
+                        <span className="rounded-[8px] border border-[#E4E4E7] bg-white px-2.5 py-1.5 font-mono text-[11px] font-medium text-[#09090B]">
+                          {step}
+                        </span>
+                        {i < arr.length - 1 && (
+                          <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -301,12 +308,31 @@ export function HomePage() {
                     </button>
                   ))}
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#E4E4E7] bg-[#FAFAFA] p-4">
-                  <div className="min-w-0">
-                    <p className="font-display text-sm font-semibold text-[#09090B]">{sample.name}</p>
-                    <p className="text-xs text-[#52525B]">{sample.role}</p>
+                <div className="space-y-3 rounded-[12px] border border-[#E4E4E7] bg-[#FAFAFA] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-display text-sm font-semibold text-[#09090B]">{sample.name}</p>
+                      <p className="text-xs text-[#52525B]">{sample.role}</p>
+                    </div>
+                    <span className="rounded-full border border-[#6366F1]/25 bg-[#6366F1]/8 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#6366F1]">
+                      Category preview
+                    </span>
                   </div>
-                  <PeekRating defaultValue={0} activeColor="#D97706" size={20} />
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E4E7] pt-3">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#71717A]">
+                      Star-ranked listing
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {['Filtered by skill', 'Star-ranked', 'Direct briefs'].map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-[#E4E4E7] bg-white px-2.5 py-1 font-mono text-[10px] text-[#18181B]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -369,6 +395,9 @@ export function HomePage() {
 
       {/* 4. ANIMATED "NEED A JOB?" CAREERS SPLIT-REVEAL (#FAFAFA alternating band) */}
       <CareersSplitSection />
+
+      {/* 4.5. INTERACTIVE OFFICE MAP */}
+      <OfficeMapSection />
 
       {/* 5. BUILT BY BRAINCELLS (No redundant double horizontal padding!) */}
       <div className="bg-white py-14 sm:py-20">

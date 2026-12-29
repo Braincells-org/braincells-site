@@ -26,6 +26,9 @@ import PeekRating from '@/components/reactbits/PeekRating';
 import { MaskedAvatars } from '@/components/vengeance/masked-avatars';
 import { APPLE_SPRING } from '@/components/SmoothScrollProvider';
 import { CLIANCE_PREVIEW_CATEGORIES, KESTREL_SPECS, PRODUCTS } from '@/content/siteData';
+import { KESTREL_SAMPLE_REPLAY, KESTREL_SNIPPETS, OWL_SHORTCUTS } from '@/content/siteContent';
+import { RoadmapStrip } from '@/components/RoadmapStrip';
+import { useApp, type DocsLang } from '@/contexts/AppContext';
 import { GITHUB_ORG_URL } from '@/lib/supabase';
 
 const svgAvatar = (initials: string, bg: string) =>
@@ -82,17 +85,43 @@ const OWL_ACTIONS = [
 ];
 
 export function ProductsIndexPage() {
+  const [audience, setAudience] = useState<'all' | 'builders' | 'teams'>('all');
+  const shown =
+    audience === 'all'
+      ? PRODUCTS
+      : audience === 'builders'
+      ? PRODUCTS.filter((p) => p.slug === 'kestrel' || p.slug === 'nexora' || p.slug === 'owl')
+      : PRODUCTS.filter((p) => p.slug === 'cliance' || p.slug === 'owl');
+
   return (
     <div className="bg-white">
-      <section className="mx-auto max-w-6xl px-4 py-28 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
         <p className="bc-eyebrow">Products</p>
         <BlurText
           text="Four tools. One BrainCells ID."
           animateBy="words"
           className="mt-3 max-w-2xl font-display text-[clamp(2.5rem,5vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-[#09090B]"
         />
-        <div className="mt-14 grid gap-6 md:grid-cols-2">
-          {PRODUCTS.map((p) => (
+        <div className="mt-6 flex flex-wrap gap-2">
+          {([
+            ['all', 'All'],
+            ['builders', 'Developers & Researchers'],
+            ['teams', 'Clients & Studios'],
+          ] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setAudience(key)}
+              className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
+                audience === key ? 'border-[#09090B] bg-[#09090B] text-white' : 'border-[#E4E4E7] bg-white text-[#52525B]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          {shown.map((p) => (
             <PixelCard
               key={p.slug}
               theme="light"
@@ -139,6 +168,7 @@ export function ProductsIndexPage() {
           ))}
         </div>
       </section>
+      <RoadmapStrip />
       <TextLoop
         text="CLIANCE · KESTREL-126M · NEXORA · OWL"
         ribbon
@@ -151,6 +181,7 @@ export function ProductsIndexPage() {
 
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { defaultDocsLang, setDefaultDocsLang } = useApp();
   const p = PRODUCTS.find((x) => x.slug === slug) ?? PRODUCTS[0];
 
   // Product-specific interactive state
@@ -618,35 +649,35 @@ export function ProductDetailPage() {
           {p.slug === 'kestrel' ? (
             <>
               {KESTREL_SPECS.map((s) => (
-                <div key={s.label} className="grid grid-cols-2 gap-4 py-4 text-sm">
-                  <span className="font-medium text-[#71717A]">{s.label}</span>
+                <div key={s.label} className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                  <span className="font-medium text-[#52525B]">{s.label}</span>
                   <span className="font-mono text-[#09090B]">
                     {s.value}{' '}
                     <span className="font-sans text-xs text-[#71717A]">· {s.detail}</span>
                   </span>
                 </div>
               ))}
-              <div className="grid grid-cols-2 gap-4 py-4 text-sm">
-                <span className="font-medium text-[#71717A]">Benchmarks</span>
+              <div className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                <span className="font-medium text-[#52525B]">Benchmarks</span>
                 <span className="font-mono text-[#09090B]">Evaluations in progress</span>
               </div>
             </>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-4 py-4 text-sm">
-                <span className="font-medium text-[#71717A]">Authentication</span>
+              <div className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                <span className="font-medium text-[#52525B]">Authentication</span>
                 <span className="text-[#09090B]">BrainCells ID (SSO)</span>
               </div>
-              <div className="grid grid-cols-2 gap-4 py-4 text-sm">
-                <span className="font-medium text-[#71717A]">Enforcement</span>
+              <div className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                <span className="font-medium text-[#52525B]">Enforcement</span>
                 <span className="text-[#09090B]">Postgres Row-Level Security</span>
               </div>
-              <div className="grid grid-cols-2 gap-4 py-4 text-sm">
-                <span className="font-medium text-[#71717A]">Stage</span>
+              <div className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                <span className="font-medium text-[#52525B]">Stage</span>
                 <span className="font-mono text-[#09090B]">{p.stage}</span>
               </div>
-              <div className="grid grid-cols-2 gap-4 py-4 text-sm">
-                <span className="font-medium text-[#71717A]">Source & Updates</span>
+              <div className="grid grid-cols-1 gap-1 py-4 text-sm sm:grid-cols-2 sm:gap-4">
+                <span className="font-medium text-[#52525B]">Source & Updates</span>
                 <a
                   href={GITHUB_ORG_URL}
                   target="_blank"
@@ -659,7 +690,55 @@ export function ProductDetailPage() {
             </>
           )}
         </div>
+
+        {p.slug === 'kestrel' && (
+          <div className="mt-10 grid gap-5 lg:grid-cols-12">
+            <div className="rounded-[18px] border border-[#E4E4E7] bg-[#FAFAFA] p-6 lg:col-span-6">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#2563EB]">
+                Sample Replay — Not Live Inference
+              </p>
+              <p className="mt-3 text-xs font-semibold text-[#09090B]">{KESTREL_SAMPLE_REPLAY.prompt}</p>
+              <p className="mt-2 text-xs leading-relaxed text-[#52525B]">{KESTREL_SAMPLE_REPLAY.output}</p>
+              <p className="mt-4 font-mono text-[10px] text-[#71717A]">{KESTREL_SAMPLE_REPLAY.note}</p>
+              <Link to="/research" className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:underline">
+                Read full model card <ChevronRight className="h-3 w-3" />
+              </Link>
+            </div>
+            <div className="overflow-hidden rounded-[18px] border border-[#27272A] bg-[#09090B] lg:col-span-6">
+              <div className="flex items-center gap-1 border-b border-[#27272A] px-4 py-2.5 font-mono text-[10px]">
+                {(['curl', 'js', 'python'] as DocsLang[]).map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    onClick={() => setDefaultDocsLang(l)}
+                    className={`rounded-full px-2.5 py-0.5 ${defaultDocsLang === l ? 'bg-white text-[#09090B]' : 'text-[#A1A1AA]'}`}
+                  >
+                    {l === 'js' ? 'JS' : l === 'python' ? 'Python' : 'curl'}
+                  </button>
+                ))}
+              </div>
+              <pre className="overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-[#F4F4F5]">
+                <code>{KESTREL_SNIPPETS[defaultDocsLang]}</code>
+              </pre>
+            </div>
+          </div>
+        )}
+
+        {p.slug === 'owl' && (
+          <div className="mt-10 rounded-[18px] border border-[#E4E4E7] bg-[#FAFAFA] p-6">
+            <p className="bc-eyebrow">Keyboard Shortcut Cheat Sheet</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {OWL_SHORTCUTS.map((sc) => (
+                <div key={sc.keys} className="flex items-center justify-between rounded-[12px] border border-[#E4E4E7] bg-white px-4 py-3 text-xs">
+                  <span className="text-[#52525B]">{sc.action}</span>
+                  <kbd className="rounded border border-[#E4E4E7] bg-[#FAFAFA] px-2 py-0.5 font-mono text-[10px] text-[#09090B]">{sc.keys}</kbd>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
+      <RoadmapStrip productSlug={p.slug} />
     </div>
   );
 }

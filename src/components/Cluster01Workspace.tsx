@@ -13,7 +13,9 @@ import {
   Circle,
   Clock,
   Copy,
+  Download,
   ExternalLink,
+  Eye,
   FileCode2,
   Folder,
   FolderTree,
@@ -23,8 +25,10 @@ import {
   Send,
 } from 'lucide-react';
 import { APPLE_SPRING } from '@/components/SmoothScrollProvider';
+import { LessonFeedbackBar } from '@/components/LessonFeedbackBar';
 import { Input, Label, Textarea } from '@/components/ui/primitives';
 import { CLUSTER_01_COURSE } from '@/data/course.js';
+import { buildZipBlob, triggerBlobDownload } from '@/lib/zipBuilder';
 import { useApp } from '@/contexts/AppContext';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
@@ -93,10 +97,66 @@ export function Cluster01Workspace() {
   const [submissionSaved, setSubmissionSaved] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [certCode, setCertCode] = useState<string | null>(null);
+  const [showcaseOptIn, setShowcaseOptIn] = useState(false);
+  const [showcaseRows, setShowcaseRows] = useState<
+    { id: string; display_name: string; handle: string; live_url: string; repo_url: string | null; notes: string }[]
+  >([]);
+  const [copiedDebug, setCopiedDebug] = useState(false);
+
+  // Mini live portfolio preview state (sandboxed srcDoc iframe, zero scripts/trackers)
+  const [previewName, setPreviewName] = useState('Aarav Sharma');
+  const [previewRole, setPreviewRole] = useState('Frontend Developer');
+  const [previewBio, setPreviewBio] = useState('I build fast, dependable web products from database to UI.');
+  const [previewProject, setPreviewProject] = useState('Portfolio Studio');
+  const [previewSkills, setPreviewSkills] = useState('React, TypeScript, Tailwind CSS');
 
   useEffect(() => {
     setTrapOpen(false);
   }, [activeModule.slug]);
+
+  useEffect(() => {
+    if (!courseArrowOk()) return;
+    function courseArrowOk() {
+      return typeof window !== 'undefined';
+    }
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowRight' && activeIndex < modules.length - 1) {
+        const next = new URLSearchParams(searchParams);
+        next.set('lesson', modules[activeIndex + 1].slug);
+        setSearchParams(next, { replace: true });
+      } else if (e.key === 'ArrowLeft' && activeIndex > 0) {
+        const next = new URLSearchParams(searchParams);
+        next.set('lesson', modules[activeIndex - 1].slug);
+        setSearchParams(next, { replace: true });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeIndex, modules, searchParams, setSearchParams]);
+
+  // Load approved opt-in student showcase rows (zero fake entries!)
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    let active = true;
+    supabase
+      .from('course_submissions')
+      .select('id, display_name, handle, live_url, repo_url, notes')
+      .eq('course_slug', CLUSTER_01_COURSE.slug)
+      .eq('showcase_opt_in', true)
+      .eq('approved', true)
+      .order('updated_at', { ascending: false })
+      .limit(12)
+      .then(({ data, error }) => {
+        if (!active || error || !data) return;
+        setShowcaseRows(data);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Hydrate saved progress, checkpoints, submission & existing certificate from Supabase
   useEffect(() => {
@@ -274,24 +334,94 @@ export function Cluster01Workspace() {
     }
 
     setSubmittingLink(true);
-    const { error } = await supabase.from('portfolio_submissions').upsert(
+    // Try new course_submissions table first; fall back cleanly to portfolio_submissions if 002 isn't applied yet
+    let errMsg: string | null = null;
+    const csRes = await supabase.from('course_submissions').upsert(
       {
         user_id: profile.id,
         course_slug: CLUSTER_01_COURSE.slug,
+        display_name: profile.displayName,
+        handle: profile.handle,
         live_url: trimmedLive,
         repo_url: trimmedRepo || null,
         notes: submissionNotes.trim(),
+        showcase_opt_in: showcaseOptIn,
       },
       { onConflict: 'user_id,course_slug' }
     );
+    if (csRes.error) {
+      const legacy = await supabase.from('portfolio_submissions').upsert(
+        {
+          user_id: profile.id,
+          course_slug: CLUSTER_01_COURSE.slug,
+          live_url: trimmedLive,
+          repo_url: trimmedRepo || null,
+          notes: submissionNotes.trim(),
+        },
+        { onConflict: 'user_id,course_slug' }
+      );
+      if (legacy.error) errMsg = legacy.error.message || 'Could not submit link. Please try again.';
+    }
     setSubmittingLink(false);
 
-    if (error) {
-      setSubmissionError(error.message || 'Could not submit link. Please try again.');
+    if (errMsg) {
+      setSubmissionError(errMsg);
       return;
     }
     setSubmissionSaved(true);
   };
+
+  const handleDownloadStarterZip = () => {
+    const mod1 = modules[0];
+    const mod2 = modules[1];
+    const mod3 = modules[2];
+    const zip = buildZipBlob([
+      {
+        name: 'my-portfolio/package.json',
+        content: JSON.stringify(
+          {
+            name: 'my-portfolio',
+            private: true,
+            version: '1.0.0',
+            type: 'module',
+            scripts: { dev: 'vite', build: 'vite build', preview: 'vite preview' },
+            dependencies: { react: '^19.0.0', 'react-dom': '^19.0.0' },
+            devDependencies: { '@tailwindcss/vite': '^4.1.0', '@vitejs/plugin-react': '^4.4.0', tailwindcss: '^4.1.0', vite: '^6.3.0' },
+          },
+          null,
+          2
+        ),
+      },
+      { name: 'my-portfolio/vite.config.js', content: mod1.codeBlocks[1].code },
+      { name: 'my-portfolio/src/index.css', content: mod1.codeBlocks[2].code },
+      { name: 'my-portfolio/src/data/profile.js', content: mod2.codeBlocks[0].code },
+      { name: 'my-portfolio/src/components/Hero.jsx', content: mod3.codeBlocks[0].code },
+      { name: 'my-portfolio/src/components/ProjectCard.jsx', content: mod3.codeBlocks[1].code },
+      { name: 'my-portfolio/src/components/Footer.jsx', content: mod3.codeBlocks[2].code },
+      { name: 'my-portfolio/src/App.jsx', content: mod3.codeBlocks[3].code },
+      {
+        name: 'my-portfolio/index.html',
+        content: `<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n    <title>Your Name — Developer Portfolio</title>\n  </head>\n  <body>\n    <div id="root"></div>\n    <script type="module" src="/src/main.jsx"></script>\n  </body>\n</html>\n`,
+      },
+      {
+        name: 'my-portfolio/src/main.jsx',
+        content: `import { StrictMode } from 'react';\nimport { createRoot } from 'react-dom/client';\nimport './index.css';\nimport App from './App.jsx';\n\ncreateRoot(document.getElementById('root')).render(\n  <StrictMode><App /></StrictMode>\n);\n`,
+      },
+      { name: 'my-portfolio/README.md', content: CLUSTER_01_COURSE.finale.readmeTemplate },
+    ]);
+    triggerBlobDownload(zip, 'braincells-cluster-01-starter.zip');
+  };
+
+  const escapeHtml = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const previewSrcDoc = `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:24px;background:#09090b;color:#fafafa;font-family:system-ui,-apple-system,sans-serif}p.eyebrow{font-family:monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#a1a1aa;margin:0}h1{font-size:28px;margin:8px 0 6px;letter-spacing:-.03em}p.bio{font-size:13px;color:#a1a1aa;line-height:1.5;max-width:46ch;margin:0}.card{margin-top:20px;border:1px solid #27272a;border-radius:12px;padding:14px;background:#111114}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-family:monospace;font-size:10px;border:1px solid #27272a;padding:3px 8px;border-radius:6px;color:#d4d4d8}</style></head><body><p class="eyebrow">${escapeHtml(previewRole)}</p><h1>${escapeHtml(previewName)}</h1><p class="bio">${escapeHtml(previewBio)}</p><div class="card"><p class="eyebrow">Selected Work</p><h3 style="margin:6px 0 4px;font-size:15px">${escapeHtml(previewProject)}</h3><div class="chips">${previewSkills
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 6)
+    .map((s) => `<span class="chip">${escapeHtml(s)}</span>`)
+    .join('')}</div></div></body></html>`;
 
   const loginReturnUrl = `/login?next=${encodeURIComponent(
     `/courses/${CLUSTER_01_COURSE.slug}?lesson=${activeModule.slug}`
@@ -347,6 +477,14 @@ export function Cluster01Workspace() {
                 >
                   {completedCount > 0 ? 'Continue Workspace' : 'Start Module 01'}
                   <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadStarterZip}
+                  className="inline-flex h-11 items-center gap-1.5 rounded-full border border-[#3F3F46] bg-[#18181B] px-5 text-xs font-medium text-white hover:bg-[#27272A]"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                  Starter kit (.zip)
                 </button>
                 {!isAuthenticated && (
                   <Link
@@ -519,6 +657,21 @@ export function Cluster01Workspace() {
                         <p className="border-t border-[#D97706]/20 px-5 py-4 text-xs leading-relaxed text-[#78350F] sm:text-sm">
                           {activeModule.trap.explanation}
                         </p>
+                        <div className="px-5 pb-4">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const prompt = `Help me debug "${activeModule.trap.title}" in BrainCells Cluster 01 (${activeModule.department} — ${activeModule.title}). Issue: ${activeModule.trap.explanation}`;
+                              navigator.clipboard.writeText(prompt).catch(() => {});
+                              setCopiedDebug(true);
+                              window.setTimeout(() => setCopiedDebug(false), 1400);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-full border border-[#D97706]/40 bg-white px-3 py-1 font-mono text-[10px] font-medium text-[#92400E]"
+                          >
+                            <Copy className="h-3 w-3" />
+                            {copiedDebug ? 'Debug prompt copied' : 'Copy debug prompt'}
+                          </button>
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -631,6 +784,43 @@ export function Cluster01Workspace() {
                     </button>
                   )}
                 </div>
+
+                {/* Live Sandboxed Portfolio Preview */}
+                <section className="overflow-hidden rounded-[18px] border border-[#E4E4E7] bg-[#FAFAFA] p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+                    <div>
+                      <p className="bc-eyebrow inline-flex items-center gap-1.5">
+                        <Eye className="h-3 w-3" /> Interactive Sandbox
+                      </p>
+                      <p className="mt-1 text-xs text-[#52525B]">
+                        Edit `profile.js` fields below to preview your layout safely (strict sandboxed iframe — zero scripts).
+                      </p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+                    <div className="space-y-2.5 md:col-span-5">
+                      <Input value={previewName} onChange={(e) => setPreviewName(e.target.value)} placeholder="Name" className="h-9 bg-white text-xs" />
+                      <Input value={previewRole} onChange={(e) => setPreviewRole(e.target.value)} placeholder="Role" className="h-9 bg-white text-xs" />
+                      <Input value={previewBio} onChange={(e) => setPreviewBio(e.target.value)} placeholder="One-line bio" className="h-9 bg-white text-xs" />
+                      <Input value={previewProject} onChange={(e) => setPreviewProject(e.target.value)} placeholder="Featured project" className="h-9 bg-white text-xs" />
+                      <Input value={previewSkills} onChange={(e) => setPreviewSkills(e.target.value)} placeholder="Skills (comma separated)" className="h-9 bg-white text-xs" />
+                    </div>
+                    <div className="overflow-hidden rounded-[12px] border border-[#27272A] bg-[#09090B] md:col-span-7">
+                      <iframe
+                        title="Sandboxed Portfolio Preview"
+                        sandbox=""
+                        srcDoc={previewSrcDoc}
+                        className="h-[235px] w-full border-0"
+                      />
+                    </div>
+                  </div>
+                </section>
+
+                <LessonFeedbackBar
+                  courseSlug={CLUSTER_01_COURSE.slug}
+                  lessonSlug={activeModule.slug}
+                  lessonTitle={`${activeModule.number}. ${activeModule.department} — ${activeModule.title}`}
+                />
               </motion.article>
             </AnimatePresence>
           </div>
@@ -852,6 +1042,15 @@ export function Cluster01Workspace() {
                         className="mt-1 rounded-lg bg-white text-xs"
                       />
                     </div>
+                    <label className="flex items-center gap-2 pt-1 text-xs text-[#52525B]">
+                      <input
+                        type="checkbox"
+                        checked={showcaseOptIn}
+                        onChange={(e) => setShowcaseOptIn(e.target.checked)}
+                        className="h-3.5 w-3.5 rounded border-[#D4D4D8]"
+                      />
+                      Opt in to list my shipped link on the public Student Showcase (after review)
+                    </label>
                     {submissionError && (
                       <p className="text-xs text-[#DC2626]">{submissionError}</p>
                     )}
@@ -896,6 +1095,50 @@ export function Cluster01Workspace() {
                   </form>
                 </div>
               </div>
+            </div>
+          )}
+        </section>
+
+        {/* Opt-In Student Showcase (approved rows only — honest empty state when 0 rows!) */}
+        <section className="mt-12 rounded-[20px] border border-[#E4E4E7] bg-[#FAFAFA] p-6 sm:p-8">
+          <p className="bc-eyebrow">Student Showcase</p>
+          <h3 className="mt-2 font-display text-xl font-semibold text-[#09090B]">
+            Portfolios shipped with Cluster 01
+          </h3>
+          {showcaseRows.length === 0 ? (
+            <p className="mt-2 max-w-[54ch] text-xs leading-relaxed text-[#52525B] sm:text-sm">
+              Be the first to ship and submit your live URL. Only opt-in, manually reviewed submissions appear here.
+            </p>
+          ) : (
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {showcaseRows.map((row) => (
+                <div key={row.id} className="rounded-[14px] border border-[#E4E4E7] bg-white p-4 text-xs">
+                  <p className="font-display text-sm font-semibold text-[#09090B]">
+                    {row.display_name || `@${row.handle}`}
+                  </p>
+                  {row.notes && <p className="mt-1 text-[#52525B]">{row.notes}</p>}
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    <a
+                      href={row.live_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-[#2563EB] hover:underline"
+                    >
+                      Live <ExternalLink className="h-3 w-3" />
+                    </a>
+                    {row.repo_url && (
+                      <a
+                        href={row.repo_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-[#09090B] hover:underline"
+                      >
+                        Source <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </section>

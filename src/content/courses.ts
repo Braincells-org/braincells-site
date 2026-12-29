@@ -7,7 +7,11 @@ export interface CourseLesson {
   code?: {
     label: string;
     snippet: string;
+    beforeLabel?: string;
+    beforeSnippet?: string;
   };
+  freePreview?: boolean;
+  commonErrors?: { error: string; fix: string }[];
 }
 
 export interface Course {
@@ -36,6 +40,7 @@ export const COURSES: Course[] = [
       {
         slug: 'decoder-only-overview',
         title: 'Decoder-Only Design Overview',
+        freePreview: true,
         summary: 'Why Kestrel-126M uses 18 uniform Transformer blocks at d_model = 768.',
         paragraphs: [
           'Kestrel-126M is a causal, decoder-only Transformer implemented from scratch in PyTorch rather than fine-tuned from an existing checkpoint. Controlling every layer keeps memory layout, positional encoding, and tokenization transparent.',
@@ -87,6 +92,13 @@ export const COURSES: Course[] = [
         ],
         code: {
           label: 'rmsnorm.py',
+          beforeLabel: 'layernorm.py (baseline)',
+          beforeSnippet: `# Classic LayerNorm subtracts mean and divides by variance
+class LayerNorm(nn.Module):
+    def forward(self, x):
+        mean = x.mean(-1, keepdim=True)
+        var = x.var(-1, keepdim=True, unbiased=False)
+        return (x - mean) * torch.rsqrt(var + self.eps) * self.weight + self.bias`,
           snippet: `class RMSNorm(nn.Module):
     def __init__(self, dim: int, eps: float = 1e-6):
         super().__init__()
@@ -97,6 +109,12 @@ export const COURSES: Course[] = [
         norm = x.pow(2).mean(-1, keepdim=True)
         return x * torch.rsqrt(norm + self.eps) * self.weight`,
         },
+        commonErrors: [
+          {
+            error: 'NaN loss in float16 training',
+            fix: 'Compute norm = x.float().pow(2).mean(-1, keepdim=True) in FP32 before casting back to input dtype.',
+          },
+        ],
       },
       {
         slug: 'rope-and-gqa',
@@ -141,6 +159,7 @@ export const COURSES: Course[] = [
       {
         slug: 'deny-by-default-rls',
         title: 'Deny-by-Default Row-Level Security',
+        freePreview: true,
         summary: 'Why enabling RLS with zero policies locks down sensitive tables immediately.',
         paragraphs: [
           'In PostgreSQL, enabling Row-Level Security on a table with no permissive policies denies every SELECT, INSERT, UPDATE, and DELETE from client roles (anon and authenticated) while still allowing server-side service_role workers to operate.',
@@ -153,9 +172,18 @@ export const COURSES: Course[] = [
         ],
         code: {
           label: 'rls_lockdown.sql',
+          beforeLabel: 'open_table.sql (unsafe)',
+          beforeSnippet: `-- Vulnerable: RLS disabled allows any client with anon key to read/write
+create table public.payment_orders (id uuid primary key, status text);`,
           snippet: `alter table public.payment_orders enable row level security;
 revoke all on table public.payment_orders from anon, authenticated, public;`,
         },
+        commonErrors: [
+          {
+            error: 'permission denied for table',
+            fix: 'Intentional for anon/authenticated on private tables — execute reads/writes exclusively via SECURITY DEFINER RPCs or service_role Edge Functions.',
+          },
+        ],
       },
       {
         slug: 'owner-scoped-policies',
@@ -223,13 +251,14 @@ $$;`,
     title: 'Production Checkout & Webhook Verification',
     description:
       'Build tamper-resistant Razorpay Standard Checkout flows using integer minor units, constant-time HMAC checks, and idempotent webhooks.',
-    duration: '1 hr 30 min',
+    duration: '15 min',
     level: 'Advanced',
     accent: '#6366F1',
     lessons: [
       {
         slug: 'server-side-minor-units',
         title: 'Server-Side Pricing in Minor Units',
+        freePreview: true,
         summary: 'Never trust client amounts, and avoid floating-point math.',
         paragraphs: [
           'All currency values should be represented as integer minor units — paise for INR (₹499 = 49900) and cents for USD ($8 = 800). Floating-point rounding errors cause gateway mismatches.',
@@ -256,6 +285,10 @@ $$;`,
         ],
         code: {
           label: 'verify.ts',
+          beforeLabel: 'unsafe.ts (do not use)',
+          beforeSnippet: `// Vulnerable: trusts client order_id and uses non-constant-time ===
+const sig = sha256(\`\${req.razorpay_order_id}|\${req.razorpay_payment_id}\`);
+if (sig === req.razorpay_signature) { /* mark paid */ }`,
           snippet: `const expected = await hmacSha256Hex(
   keySecret,
   \`\${order.razorpay_order_id}|\${cleanPaymentId}\`
@@ -264,6 +297,16 @@ if (!timingSafeEqualHex(expected, cleanSignature)) {
   return jsonResponse({ verified: false, error: 'Invalid signature' }, 400);
 }`,
         },
+        commonErrors: [
+          {
+            error: 'Invalid signature (HTTP 400)',
+            fix: 'Ensure RAZORPAY_KEY_SECRET matches the exact Key ID used to create the order (Test vs Live mode), and hash stored_order_id + "|" + payment_id.',
+          },
+          {
+            error: 'Webhook signature mismatch',
+            fix: 'Read await request.text() BEFORE calling JSON.parse(). Re-stringifying alters whitespace and breaks HMAC.',
+          },
+        ],
       },
       {
         slug: 'raw-body-webhooks',

@@ -5,8 +5,8 @@ import Magnet from '@/components/reactbits/Magnet';
 import FoldSend from '@/components/reactbits/FoldSend';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input, Label, Textarea } from '@/components/ui/primitives';
-import { COMPANY, hasConfiguredSupportEmail } from '@/content/company';
-import { isSupabaseConfigured } from '@/lib/supabase';
+import { COMPANY } from '@/content/company';
+import { useApp } from '@/contexts/AppContext';
 
 const ROLES = [
   { title: 'Full-Stack Engineer', stack: 'Remote · React / TypeScript / Supabase' },
@@ -23,6 +23,7 @@ const SPLIT_SPRING = {
 };
 
 export function CareersSplitSection() {
+  const { isAuthenticated, createTicket } = useApp();
   const [open, setOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -194,23 +195,26 @@ export function CareersSplitSection() {
               <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="What have you built recently?" />
             </div>
             <div className="rounded-[12px] border border-[#E4E4E7] bg-[#FAFAFA] px-4 py-3 text-xs leading-relaxed text-[#71717A]">
-              {isSupabaseConfigured ? (
-                <span>Applications are reviewed directly by the BrainCells team.</span>
+              {isAuthenticated ? (
+                <span>Applications are saved straight to your tracked support tickets for review.</span>
               ) : (
                 <span>
-                  Online application submissions are not connected yet. Send your role interest and links to{' '}
-                  {hasConfiguredSupportEmail() ? (
-                    <a href={`mailto:${COMPANY.supportEmail}`} className="font-medium text-[#2563EB] hover:underline">
-                      {COMPANY.supportEmail}
-                    </a>
-                  ) : (
-                    <span className="font-medium text-[#09090B]">{COMPANY.supportEmail}</span>
-                  )}
-                  .
+                  Send your role interest and links directly to{' '}
+                  <a
+                    href={`mailto:${COMPANY.supportEmail}?subject=${encodeURIComponent(
+                      `Role Application: ${selectedRole ?? 'BrainCells'}`
+                    )}&body=${encodeURIComponent(
+                      `Name: ${name}\nEmail: ${email}\nPortfolio: ${portfolio}\n\n${note}`
+                    )}`}
+                    className="font-medium text-[#2563EB] hover:underline"
+                  >
+                    {COMPANY.supportEmail}
+                  </a>
+                  , or log in to submit a tracked application.
                 </span>
               )}
             </div>
-            {isSupabaseConfigured ? (
+            {isAuthenticated ? (
               <div className="flex justify-end pt-1">
                 <FoldSend
                   label="Submit Application"
@@ -222,12 +226,35 @@ export function CareersSplitSection() {
                   color="#FFFFFF"
                   successColor="#059669"
                   onSend={async () => {
-                    throw new Error('Application intake endpoint not configured.');
+                    if (!name.trim() || !email.trim()) {
+                      throw new Error('Enter your name and email.');
+                    }
+                    const res = await createTicket(
+                      `Role Application: ${selectedRole}`,
+                      'Careers',
+                      `Name: ${name}\nEmail: ${email}\nPortfolio: ${portfolio || '—'}\n\n${note}`,
+                      { role: selectedRole, pathname: '/#careers' }
+                    );
+                    if (!res.ok) throw new Error(res.error || 'Could not submit application.');
+                    setName('');
+                    setEmail('');
+                    setPortfolio('');
+                    setNote('');
                   }}
                 />
               </div>
             ) : (
-              <div className="flex justify-end pt-1">
+              <div className="flex justify-end gap-2 pt-1">
+                <a
+                  href={`mailto:${COMPANY.supportEmail}?subject=${encodeURIComponent(
+                    `Role Application: ${selectedRole ?? 'BrainCells'}`
+                  )}&body=${encodeURIComponent(
+                    `Name: ${name}\nEmail: ${email}\nPortfolio: ${portfolio}\n\n${note}`
+                  )}`}
+                  className="inline-flex h-10 items-center rounded-full bg-[#09090B] px-5 text-xs font-medium text-white hover:bg-[#18181B]"
+                >
+                  Open email app
+                </a>
                 <button
                   type="button"
                   onClick={() => {

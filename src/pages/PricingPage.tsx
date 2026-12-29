@@ -32,6 +32,11 @@ export function PricingPage() {
   const navigate = useNavigate();
   const [billing, setBilling] = useState<PricingTiersBilling>('monthly');
   const [currency, setCurrency] = useState<Currency>('INR');
+  const [goal, setGoal] = useState<'explore' | 'ship' | 'pro'>('explore');
+  const [teamNeed, setTeamNeed] = useState<'solo' | 'org'>('solo');
+
+  const recommended =
+    teamNeed === 'org' ? 'enterprise' : goal === 'pro' ? 'pro' : goal === 'ship' ? 'plus' : 'core';
 
   const isINR = currency === 'INR';
   const cycleParam = billing === 'yearly' ? 'annual' : 'monthly';
@@ -219,6 +224,42 @@ export function PricingPage() {
           }}
         />
       </div>
+
+      {/* Clean 2-question "Which plan fits me?" Recommender */}
+      <section className="mx-auto max-w-[1160px] px-4 pt-6 pb-8">
+        <div className="flex flex-col justify-between gap-4 rounded-[20px] border border-[#E4E4E7] bg-[#FAFAFA] p-6 lg:flex-row lg:items-center">
+          <div>
+            <p className="bc-eyebrow">Plan Recommender</p>
+            <p className="mt-1 text-sm font-medium text-[#09090B]">
+              Which plan fits your workflow?
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <select
+              aria-label="Primary goal"
+              value={goal}
+              onChange={(e) => setGoal(e.target.value as 'explore' | 'ship' | 'pro')}
+              className="h-9 rounded-full border border-[#E4E4E7] bg-white px-3.5 text-[#09090B]"
+            >
+              <option value="explore">Exploring tools</option>
+              <option value="ship">Verified badge & compact UI</option>
+              <option value="pro">Priority inference & GST invoices</option>
+            </select>
+            <select
+              aria-label="Team size"
+              value={teamNeed}
+              onChange={(e) => setTeamNeed(e.target.value as 'solo' | 'org')}
+              className="h-9 rounded-full border border-[#E4E4E7] bg-white px-3.5 text-[#09090B]"
+            >
+              <option value="solo">Just me</option>
+              <option value="org">Team / organization</option>
+            </select>
+            <span className="rounded-full border border-[#09090B] bg-[#09090B] px-3.5 py-1.5 font-mono text-[11px] uppercase text-white">
+              Suggested: {recommended}
+            </span>
+          </div>
+        </div>
+      </section>
 
       {/* Clean Hairline Comparison Table aligned flush to PricingTiers (1128px) */}
       <section id="compare" className="mx-auto max-w-[1160px] px-4 py-24">

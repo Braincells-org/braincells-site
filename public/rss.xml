@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>BrainCells Engineering Notes</title>
+    <link>https://braincells-org.pages.dev/blog</link>
+    <description>Engineering write-ups on Kestrel-126M, Postgres Row-Level Security, and production payments.</description>
+    <language>en-us</language>
+    <item>
+      <title>Why We Built Kestrel-126M From Scratch</title>
+      <link>https://braincells-org.pages.dev/blog#kestrel-from-scratch</link>
+      <guid>https://braincells-org.pages.dev/blog#kestrel-from-scratch</guid>
+      <pubDate>Sun, 29 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Design choices behind 18 uniform layers, d_model = 768, grouped-query attention (12Q / 4KV), and a 16,384-token BPE tokenizer in PyTorch.</description>
+    </item>
+    <item>
+      <title>Enforcing Tier Entitlements Inside Postgres RLS</title>
+      <link>https://braincells-org.pages.dev/blog#postgres-rls-entitlements</link>
+      <guid>https://braincells-org.pages.dev/blog#postgres-rls-entitlements</guid>
+      <pubDate>Sun, 29 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Why frontend gating is UX only, and how deny-by-default RLS plus BEFORE UPDATE triggers prevent privilege escalation.</description>
+    </item>
+    <item>
+      <title>Integer Minor Units and Constant-Time Razorpay Webhooks</title>
+      <link>https://braincells-org.pages.dev/blog#razorpay-webhooks</link>
+      <guid>https://braincells-org.pages.dev/blog#razorpay-webhooks</guid>
+      <pubDate>Sun, 29 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Server-side pricing in paise and cents, raw-body HMAC-SHA256 verification, and idempotent event deduplication.</description>
+    </item>
+  </channel>
+</rss>

@@ -9,6 +9,7 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Circle,
   Clock,
@@ -16,9 +17,11 @@ import {
   Loader2,
   Lock,
   Save,
+  Search,
   ShieldCheck,
 } from 'lucide-react';
 import { Cluster01Workspace } from '@/components/Cluster01Workspace';
+import { LessonFeedbackBar } from '@/components/LessonFeedbackBar';
 import { LocalSubNav } from '@/components/LocalSubNav';
 import { Badge, Textarea } from '@/components/ui/primitives';
 import { APPLE_SPRING } from '@/components/SmoothScrollProvider';
@@ -72,6 +75,12 @@ export function CoursesPage() {
 
   const overallPct =
     TOTAL_LESSONS_COUNT > 0 ? Math.round((completedTotal / TOTAL_LESSONS_COUNT) * 100) : 0;
+
+  const continueCourse = COURSES.find((c) => {
+    const done = progress[c.slug] ?? {};
+    const count = c.lessons.filter((l) => done[l.slug]).length;
+    return count > 0 && count < c.lessons.length;
+  });
 
   return (
     <div className="min-h-[calc(100vh-3rem)] bg-white">
@@ -141,6 +150,23 @@ export function CoursesPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6 md:pb-32">
+        {isAuthenticated && continueCourse && (
+          <div className="mb-6 flex flex-col justify-between gap-3 rounded-[18px] border border-[#E4E4E7] bg-[#FAFAFA] p-5 sm:flex-row sm:items-center">
+            <div>
+              <p className="bc-eyebrow">Continue where you left off</p>
+              <p className="mt-1 font-display text-base font-semibold text-[#09090B]">
+                {continueCourse.title}
+              </p>
+            </div>
+            <Link
+              to={`/courses/${continueCourse.slug}`}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#09090B] px-5 text-xs font-medium text-white hover:bg-[#18181B]"
+            >
+              Resume <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {COURSES.map((course) => {
             const doneMap = progress[course.slug] ?? {};
@@ -255,8 +281,39 @@ function StandardCourseDetailPage() {
   );
   const [noteError, setNoteError] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [codeView, setCodeView] = useState<'after' | 'before'>('after');
+  const [debugOpen, setDebugOpen] = useState(false);
+  const [debugSearch, setDebugSearch] = useState('');
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
   const noteLoadedRef = useRef(false);
   const saveTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setCodeView('after');
+    setDebugOpen(false);
+    setDebugSearch('');
+  }, [activeLesson?.slug]);
+
+  // Arrow-key navigation between lessons (disabled when typing in inputs/textareas)
+  useEffect(() => {
+    if (!course) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowRight' && lessonIndex < course.lessons.length - 1) {
+        const next = new URLSearchParams(searchParams);
+        next.set('lesson', course.lessons[lessonIndex + 1].slug);
+        setSearchParams(next, { replace: true });
+      } else if (e.key === 'ArrowLeft' && lessonIndex > 0) {
+        const next = new URLSearchParams(searchParams);
+        next.set('lesson', course.lessons[lessonIndex - 1].slug);
+        setSearchParams(next, { replace: true });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [course, lessonIndex, searchParams, setSearchParams]);
 
   // Load real progress for this course
   useEffect(() => {
@@ -547,6 +604,12 @@ function StandardCourseDetailPage() {
                 <Clock className="h-2.5 w-2.5" />
                 {course.duration}
               </Badge>
+              {activeLesson.freePreview && (
+                <Badge variant="emerald">Free preview</Badge>
+              )}
+              <span className="font-mono text-[10px] text-[#71717A]">
+                Step {lessonIndex + 1} / {course.lessons.length} · ← / → keys
+              </span>
             </div>
             <h1 className="mt-3 font-display text-[clamp(1.75rem,4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-[#09090B]">
               {activeLesson.title}
@@ -566,30 +629,118 @@ function StandardCourseDetailPage() {
 
           {activeLesson.code && (
             <div className="overflow-hidden rounded-[16px] border border-[#27272A] bg-[#09090B]">
-              <div className="flex items-center justify-between border-b border-[#27272A] px-4 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#27272A] px-4 py-2.5">
                 <span className="font-mono text-[11px] text-[#A1A1AA]">
-                  {activeLesson.code.label}
+                  {codeView === 'before' && activeLesson.code.beforeLabel
+                    ? activeLesson.code.beforeLabel
+                    : activeLesson.code.label}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard.writeText(activeLesson.code!.snippet).catch(() => {});
-                    setCopiedCode(true);
-                    window.setTimeout(() => setCopiedCode(false), 1200);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#3F3F46] bg-[#18181B] px-2.5 py-1 font-mono text-[10px] text-white transition-colors hover:bg-[#27272A]"
-                >
-                  {copiedCode ? (
-                    <Check className="h-3 w-3 text-[#34D399]" />
-                  ) : (
-                    <Copy className="h-3 w-3" />
+                <div className="flex items-center gap-2">
+                  {activeLesson.code.beforeSnippet && (
+                    <div className="inline-flex rounded-full border border-[#3F3F46] bg-[#18181B] p-0.5 font-mono text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() => setCodeView('before')}
+                        className={cn(
+                          'rounded-full px-2.5 py-0.5 transition-colors',
+                          codeView === 'before' ? 'bg-white text-[#09090B]' : 'text-[#A1A1AA]'
+                        )}
+                      >
+                        Before
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCodeView('after')}
+                        className={cn(
+                          'rounded-full px-2.5 py-0.5 transition-colors',
+                          codeView === 'after' ? 'bg-white text-[#09090B]' : 'text-[#A1A1AA]'
+                        )}
+                      >
+                        After
+                      </button>
+                    </div>
                   )}
-                  {copiedCode ? 'Copied' : 'Copy'}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const textToCopy =
+                        codeView === 'before' && activeLesson.code?.beforeSnippet
+                          ? activeLesson.code.beforeSnippet
+                          : activeLesson.code!.snippet;
+                      navigator.clipboard.writeText(textToCopy).catch(() => {});
+                      setCopiedCode(true);
+                      window.setTimeout(() => setCopiedCode(false), 1200);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#3F3F46] bg-[#18181B] px-2.5 py-1 font-mono text-[10px] text-white transition-colors hover:bg-[#27272A]"
+                  >
+                    {copiedCode ? (
+                      <Check className="h-3 w-3 text-[#34D399]" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                    {copiedCode ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
               </div>
               <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#F4F4F5]">
-                <code>{activeLesson.code.snippet}</code>
+                <code>
+                  {codeView === 'before' && activeLesson.code.beforeSnippet
+                    ? activeLesson.code.beforeSnippet
+                    : activeLesson.code.snippet}
+                </code>
               </pre>
+            </div>
+          )}
+
+          {/* Searchable "If this breaks" Drawer + Copy Debug Prompt */}
+          {activeLesson.commonErrors && activeLesson.commonErrors.length > 0 && (
+            <div className="overflow-hidden rounded-[16px] border border-[#E4E4E7] bg-white">
+              <button
+                type="button"
+                onClick={() => setDebugOpen((v) => !v)}
+                className="flex w-full items-center justify-between px-5 py-3.5 text-left text-xs font-semibold text-[#09090B]"
+              >
+                <span>If this breaks — troubleshooting</span>
+                <ChevronDown
+                  className={cn('h-4 w-4 text-[#71717A] transition-transform', debugOpen && 'rotate-180')}
+                />
+              </button>
+              {debugOpen && (
+                <div className="space-y-3 border-t border-[#E4E4E7] p-5">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#71717A]" />
+                    <input
+                      value={debugSearch}
+                      onChange={(e) => setDebugSearch(e.target.value)}
+                      placeholder="Filter errors..."
+                      className="h-9 w-full rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] pl-8 pr-3 text-xs"
+                    />
+                  </div>
+                  {activeLesson.commonErrors
+                    .filter((e) =>
+                      `${e.error} ${e.fix}`.toLowerCase().includes(debugSearch.trim().toLowerCase())
+                    )
+                    .map((errItem) => (
+                      <div key={errItem.error} className="rounded-[12px] border border-[#E4E4E7] bg-[#FAFAFA] p-3.5 text-xs">
+                        <p className="font-mono font-semibold text-[#09090B]">{errItem.error}</p>
+                        <p className="mt-1 text-[#52525B]">{errItem.fix}</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const prompt = `Help me debug "${errItem.error}" while following BrainCells course "${course.title}" — lesson "${activeLesson.title}". Context: ${errItem.fix}`;
+                            navigator.clipboard.writeText(prompt).catch(() => {});
+                            setCopiedPrompt(true);
+                            window.setTimeout(() => setCopiedPrompt(false), 1400);
+                          }}
+                          className="mt-2 inline-flex items-center gap-1 font-mono text-[10px] font-medium text-[#2563EB] hover:underline"
+                        >
+                          <Copy className="h-3 w-3" />
+                          {copiedPrompt ? 'Prompt copied' : 'Copy debug prompt'}
+                        </button>
+                      </div>
+                    ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -765,6 +916,12 @@ function StandardCourseDetailPage() {
               </div>
             )}
           </section>
+
+          <LessonFeedbackBar
+            courseSlug={course.slug}
+            lessonSlug={activeLesson.slug}
+            lessonTitle={activeLesson.title}
+          />
         </article>
       </div>
     </div>

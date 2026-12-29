@@ -8,12 +8,26 @@ import { BrainCellsLogo } from '@/components/BrandLogo';
 import CodeSlots, { type CodeSlotsStatus } from '@/components/reactbits/CodeSlots';
 import LatticeLoader from '@/components/reactbits/LatticeLoader';
 import { Input, Label } from '@/components/ui/primitives';
+import { LegalConsentCheckbox } from '@/components/LegalConsent';
 import { useApp } from '@/contexts/AppContext';
+import { recordLegalAcceptance } from '@/lib/legal';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 function safeNextPath(raw: string | null): string {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return '/dashboard';
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return '/dashboard';
   return raw;
+}
+
+function getPasswordStrength(pw: string): { score: number; label: string; color: string } {
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (pw.length >= 12) score++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw) || /[^A-Za-z0-9]/.test(pw)) score++;
+  if (score <= 1) return { score, label: 'Weak', color: '#DC2626' };
+  if (score === 2) return { score, label: 'Fair', color: '#D97706' };
+  if (score === 3) return { score, label: 'Good', color: '#2563EB' };
+  return { score, label: 'Strong', color: '#059669' };
 }
 
 function mapAuthError(message: string): string {
@@ -93,6 +107,8 @@ export function LoginPage() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
   const [resentNote, setResentNote] = useState<string | null>(null);
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState<string | null>(null);
 
   const {
     register,
@@ -113,6 +129,12 @@ export function LoginPage() {
     setServerError(null);
     setResentNote(null);
     setUnconfirmedEmail(null);
+    setConsentError(null);
+
+    if (!agreed) {
+      setConsentError('Please agree to the Terms of Service and Privacy Policy to sign in.');
+      return;
+    }
 
     if (!isSupabaseConfigured || !supabase) {
       setServerError('Authentication backend is not configured on this deployment.');
@@ -133,6 +155,7 @@ export function LoginPage() {
       return;
     }
 
+    await recordLegalAcceptance('login');
     navigate(nextPath, { replace: true });
   };
 
@@ -235,6 +258,17 @@ export function LoginPage() {
           {errors.password && <p className="text-xs text-[#DC2626]">{errors.password.message}</p>}
         </div>
 
+        <LegalConsentCheckbox
+          id="login-legal-consent"
+          checked={agreed}
+          error={consentError}
+          disabled={isSubmitting}
+          onChange={(val) => {
+            setAgreed(val);
+            if (val) setConsentError(null);
+          }}
+        />
+
         <button
           type="submit"
           disabled={isSubmitting || !isSupabaseConfigured}
@@ -280,15 +314,20 @@ export function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<SignupValues>({
     resolver: zodResolver(signupSchema),
     defaultValues: { display_name: '', handle: '', email: '', password: '', confirm_password: '' },
   });
+  const watchedPassword = watch('password') || '';
+  const pwStrength = getPasswordStrength(watchedPassword);
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
@@ -298,6 +337,13 @@ export function SignupPage() {
 
   const onSubmit = async (values: SignupValues) => {
     setServerError(null);
+    setConsentError(null);
+
+    if (!agreed) {
+      setConsentError('Please agree to the Terms of Service and Privacy Policy to create an account.');
+      return;
+    }
+
     if (!isSupabaseConfigured || !supabase) {
       setServerError('Authentication backend is not configured on this deployment.');
       return;
@@ -322,6 +368,7 @@ export function SignupPage() {
     }
 
     if (data.session) {
+      await recordLegalAcceptance('signup');
       navigate('/dashboard', { replace: true });
       return;
     }
@@ -439,6 +486,24 @@ export function SignupPage() {
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
+          {watchedPassword.length > 0 && (
+            <div className="space-y-1 pt-1">
+              <div className="grid grid-cols-4 gap-1">
+                {[1, 2, 3, 4].map((step) => (
+                  <span
+                    key={step}
+                    className="h-1 rounded-full transition-colors"
+                    style={{
+                      backgroundColor: pwStrength.score >= step ? pwStrength.color : '#E4E4E7',
+                    }}
+                  />
+                ))}
+              </div>
+              <p className="font-mono text-[10px]" style={{ color: pwStrength.color }}>
+                Strength: {pwStrength.label}
+              </p>
+            </div>
+          )}
           {errors.password && <p className="text-xs text-[#DC2626]">{errors.password.message}</p>}
         </div>
 
@@ -455,6 +520,17 @@ export function SignupPage() {
             <p className="text-xs text-[#DC2626]">{errors.confirm_password.message}</p>
           )}
         </div>
+
+        <LegalConsentCheckbox
+          id="signup-legal-consent"
+          checked={agreed}
+          error={consentError}
+          disabled={isSubmitting}
+          onChange={(val) => {
+            setAgreed(val);
+            if (val) setConsentError(null);
+          }}
+        />
 
         <button
           type="submit"

@@ -1,0 +1,38 @@
+{
+  "organization": "BrainCells",
+  "source": "https://braincells-org.pages.dev/changelog",
+  "releases": [
+    {
+      "id": "v2.4.0",
+      "date": "2026-12-29",
+      "tag": "Platform",
+      "products": ["Platform"],
+      "title": "Courses, Cluster 01 Workspace & Verified Certificates",
+      "summary": "Added interactive course workspace, real-signature certificate generator, public exact-match verification, self-serve Brand Kit, smart 404 matching, and Supabase-backed discovery endpoints."
+    },
+    {
+      "id": "v2.3.0",
+      "date": "2026-12-29",
+      "tag": "Platform",
+      "products": ["Platform"],
+      "title": "BrainCells ID Auth & Email Verification",
+      "summary": "Launched Supabase Auth flows across /login, /signup, /reset-password, and /verifypage with branded HTML confirmation templates."
+    },
+    {
+      "id": "v2.2.0",
+      "date": "2026-12-28",
+      "tag": "Platform",
+      "products": ["Platform", "Cliance", "Kestrel", "Nexora", "Owl"],
+      "title": "Production Razorpay Checkout Pipeline",
+      "summary": "Implemented /checkout, /checkout/status, deny-by-default payment tables, and 4 server-side Razorpay Edge Functions using Web Crypto HMAC verification."
+    },
+    {
+      "id": "v2.0.0",
+      "date": "2026-12-27",
+      "tag": "Platform",
+      "products": ["Platform", "Cliance", "Kestrel", "Nexora", "Owl"],
+      "title": "Unified Quiet-Luxury Design System",
+      "summary": "Rebuilt the public showcase around React Bits and Vengeance UI components with real product specifications and zero fabricated metrics."
+    }
+  ]
+}

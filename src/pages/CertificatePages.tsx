@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import {
   CertificateTemplate,
+  buildLinkedInAddUrl,
+  buildReadmeBadgeMarkdown,
   downloadCertificatePng,
   formatIssuedDate,
   getCertificateVerifyUrl,
@@ -170,7 +172,45 @@ export function VerifyCertificatePage() {
 
               <CertificateTemplate cert={result} />
 
+              {(result.live_url || result.repo_url) && (
+                <div className="bc-no-print mx-auto flex max-w-[920px] flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#E4E4E7] bg-white p-4 text-xs">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#71717A]">
+                    Linked Capstone Project
+                  </span>
+                  <div className="flex flex-wrap items-center gap-4">
+                    {result.live_url && (
+                      <a
+                        href={result.live_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-[#2563EB] hover:underline"
+                      >
+                        Live site <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                    {result.repo_url && (
+                      <a
+                        href={result.repo_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-[#09090B] hover:underline"
+                      >
+                        Repository <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+
               <div className="bc-no-print flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href={buildLinkedInAddUrl(result)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-5 text-xs font-medium text-[#09090B] hover:bg-[#FAFAFA]"
+                >
+                  Add to LinkedIn <ExternalLink className="h-3.5 w-3.5" />
+                </a>
                 <button
                   type="button"
                   onClick={() => window.print()}
@@ -205,6 +245,7 @@ export function CertificatesPage() {
   const [claimingSlug, setClaimingSlug] = useState<string | null>(null);
   const [claimError, setClaimError] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [copiedBadge, setCopiedBadge] = useState<string | null>(null);
   const [downloadingCode, setDownloadingCode] = useState<string | null>(null);
 
   useEffect(() => {
@@ -288,6 +329,12 @@ export function CertificatesPage() {
     navigator.clipboard.writeText(getCertificateVerifyUrl(code)).catch(() => {});
     setCopiedCode(code);
     window.setTimeout(() => setCopiedCode(null), 1500);
+  };
+
+  const handleCopyBadge = (cert: CertificateRecord) => {
+    navigator.clipboard.writeText(buildReadmeBadgeMarkdown(cert)).catch(() => {});
+    setCopiedBadge(cert.certificate_code);
+    window.setTimeout(() => setCopiedBadge(null), 1500);
   };
 
   const handleDownload = async (cert: CertificateRecord) => {
@@ -390,6 +437,26 @@ export function CertificatesPage() {
                       )}
                       {copiedCode === selectedCert.certificate_code ? 'Copied link' : 'Copy verify link'}
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyBadge(selectedCert)}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-3.5 text-xs font-medium text-[#09090B] hover:bg-[#FAFAFA]"
+                    >
+                      {copiedBadge === selectedCert.certificate_code ? (
+                        <Check className="h-3.5 w-3.5 text-[#059669]" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      {copiedBadge === selectedCert.certificate_code ? 'Copied badge' : 'README badge'}
+                    </button>
+                    <a
+                      href={buildLinkedInAddUrl(selectedCert)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-3.5 text-xs font-medium text-[#09090B] hover:bg-[#FAFAFA]"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" /> Add to LinkedIn
+                    </a>
                     <Link
                       to={`/verify-certificate/${encodeURIComponent(selectedCert.certificate_code)}`}
                       className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-3.5 text-xs font-medium text-[#09090B] hover:bg-[#FAFAFA]"

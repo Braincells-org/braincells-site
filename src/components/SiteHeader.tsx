@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronRight, Menu, X } from 'lucide-react';
+import { Bell, ChevronRight, Menu, X } from 'lucide-react';
 import { BrainCellsLogo } from '@/components/BrandLogo';
 import { APPLE_SPRING } from '@/components/SmoothScrollProvider';
 import { PRODUCTS } from '@/content/siteData';
+import { CHANGELOG_RELEASES, CHANGELOG_SEEN_KEY, LATEST_RELEASE_ID } from '@/content/siteContent';
 import { useApp } from '@/contexts/AppContext';
 import { cn } from '@/lib/utils';
 
@@ -20,9 +21,63 @@ const CENTER_LINKS = [
 export function SiteHeader() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isAuthenticated } = useApp();
+  const { isAuthenticated, orders, userCertificates, tickets } = useApp();
   const [curtainOpen, setCurtainOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [inboxOpen, setInboxOpen] = useState(false);
+  const [hasUnread, setHasUnread] = useState(() => {
+    try {
+      return localStorage.getItem(CHANGELOG_SEEN_KEY) !== LATEST_RELEASE_ID;
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (location.pathname === '/changelog') {
+      setHasUnread(false);
+    }
+  }, [location.pathname]);
+
+  const markAllRead = () => {
+    setHasUnread(false);
+    try {
+      localStorage.setItem(CHANGELOG_SEEN_KEY, LATEST_RELEASE_ID);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const inboxItems = [
+    ...CHANGELOG_RELEASES.slice(0, 2).map((r) => ({
+      id: r.id,
+      title: `${r.id} — ${r.title}`,
+      meta: r.date,
+      to: '/changelog',
+    })),
+    ...(isAuthenticated
+      ? [
+          ...orders.slice(0, 2).map((o) => ({
+            id: `ord-${o.id}`,
+            title: `Order ${o.receipt} (${o.status})`,
+            meta: o.plan_tier.toUpperCase(),
+            to: '/dashboard/billing',
+          })),
+          ...userCertificates.slice(0, 2).map((c) => ({
+            id: `cert-${c.certificate_code}`,
+            title: `Certificate: ${c.course_title}`,
+            meta: c.certificate_code,
+            to: `/verify-certificate/${encodeURIComponent(c.certificate_code)}`,
+          })),
+          ...tickets.slice(0, 1).map((t) => ({
+            id: `tck-${t.id}`,
+            title: `Ticket: ${t.subject}`,
+            meta: t.status,
+            to: '/dashboard/support',
+          })),
+        ]
+      : []),
+  ];
 
   const handleExplore = () => {
     setCurtainOpen(false);
@@ -95,6 +150,59 @@ export function SiteHeader() {
           >
             Contact
           </Link>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setInboxOpen((v) => !v)}
+              aria-label="Notifications and updates"
+              className="relative flex h-8 w-8 items-center justify-center rounded-full text-[#52525B] transition-colors hover:bg-[#FAFAFA] hover:text-[#09090B]"
+            >
+              <Bell className="h-3.5 w-3.5" />
+              {hasUnread && (
+                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
+              )}
+            </button>
+            <AnimatePresence>
+              {inboxOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                  className="absolute right-0 mt-2 w-[300px] overflow-hidden rounded-[16px] border border-[#E4E4E7] bg-white shadow-lg"
+                >
+                  <div className="flex items-center justify-between border-b border-[#E4E4E7] px-4 py-2.5">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#71717A]">
+                      Updates
+                    </span>
+                    <button
+                      type="button"
+                      onClick={markAllRead}
+                      className="text-[11px] font-medium text-[#2563EB] hover:underline"
+                    >
+                      Mark read
+                    </button>
+                  </div>
+                  <ul className="max-h-72 divide-y divide-[#E4E4E7] overflow-y-auto">
+                    {inboxItems.map((item) => (
+                      <li key={item.id}>
+                        <Link
+                          to={item.to}
+                          onClick={() => {
+                            setInboxOpen(false);
+                            markAllRead();
+                          }}
+                          className="block px-4 py-3 text-xs transition-colors hover:bg-[#FAFAFA]"
+                        >
+                          <p className="font-medium text-[#09090B]">{item.title}</p>
+                          <p className="mt-0.5 font-mono text-[10px] text-[#71717A]">{item.meta}</p>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
           <Link
             to={isAuthenticated ? '/dashboard' : '/login'}
             className="whitespace-nowrap text-[13px] font-medium text-[#09090B] transition-colors hover:text-[#2563EB]"

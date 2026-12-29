@@ -1,0 +1,14 @@
+{
+  "mode": "manual_prelaunch",
+  "updated_at": "2026-12-29T00:00:00Z",
+  "note": "No automated uptime telemetry is connected yet. Status entries are updated manually.",
+  "services": [
+    { "key": "main", "name": "Main Site & BrainCells ID", "state": "Operational — Pre-launch", "note": "Live telemetry pending" },
+    { "key": "cliance", "name": "Cliance Marketplace", "state": "Live Preview", "note": "cliance.onrender.com" },
+    { "key": "kestrel", "name": "Kestrel-126M Inference API", "state": "In Development", "note": "Evaluations in progress" },
+    { "key": "nexora", "name": "Nexora Research", "state": "In Development", "note": "Live telemetry pending" },
+    { "key": "owl", "name": "Owl Web App", "state": "In Development", "note": "Live telemetry pending" },
+    { "key": "checkout", "name": "Checkout & Webhooks", "state": "Pending Live Keys", "note": "Razorpay Edge Functions deployed" }
+  ],
+  "incidents": []
+}

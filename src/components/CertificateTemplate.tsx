@@ -10,6 +10,30 @@ export interface CertificateRecord {
   course_title: string;
   course_duration: string;
   issued_at: string;
+  live_url?: string | null;
+  repo_url?: string | null;
+}
+
+export function buildLinkedInAddUrl(cert: CertificateRecord): string {
+  const issued = new Date(cert.issued_at);
+  const year = Number.isNaN(issued.getTime()) ? new Date().getUTCFullYear() : issued.getUTCFullYear();
+  const month = Number.isNaN(issued.getTime()) ? new Date().getUTCMonth() + 1 : issued.getUTCMonth() + 1;
+  const params = new URLSearchParams({
+    startTask: 'CERTIFICATION_NAME',
+    name: `${cert.course_title} — BrainCells`,
+    organizationName: 'BrainCells',
+    issueYear: String(year),
+    issueMonth: String(month),
+    certUrl: getCertificateVerifyUrl(cert.certificate_code),
+    certId: cert.certificate_code,
+  });
+  return `https://www.linkedin.com/profile/add?${params.toString()}`;
+}
+
+export function buildReadmeBadgeMarkdown(cert: CertificateRecord): string {
+  const url = getCertificateVerifyUrl(cert.certificate_code);
+  const label = encodeURIComponent(`BrainCells Verified-${cert.certificate_code}`);
+  return `[![BrainCells Verified ${cert.certificate_code}](https://img.shields.io/badge/${label}-09090B?style=flat-square)](${url})`;
 }
 
 export function getVerifyBaseUrl(): string {
