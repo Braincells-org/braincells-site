@@ -5,6 +5,7 @@ import { ChevronRight, Menu, X } from 'lucide-react';
 import { BrainCellsLogo } from '@/components/BrandLogo';
 import { APPLE_SPRING } from '@/components/SmoothScrollProvider';
 import { PRODUCTS } from '@/content/siteData';
+import { useApp } from '@/contexts/AppContext';
 import { cn } from '@/lib/utils';
 
 const CENTER_LINKS = [
@@ -18,6 +19,7 @@ const CENTER_LINKS = [
 export function SiteHeader() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { isAuthenticated } = useApp();
   const [curtainOpen, setCurtainOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -76,7 +78,7 @@ export function SiteHeader() {
           })}
         </nav>
 
-        {/* Right: Emerald /status dot + Contact + Explore pill (ZERO Log in / Get started) */}
+        {/* Right: Emerald /status dot + Contact + Log in / Account + Explore pill */}
         <div className="hidden items-center gap-3 md:flex">
           <Link
             to="/status"
@@ -91,6 +93,12 @@ export function SiteHeader() {
             className="text-[13px] font-medium text-[#71717A] transition-colors hover:text-[#09090B]"
           >
             Contact
+          </Link>
+          <Link
+            to={isAuthenticated ? '/dashboard' : '/login'}
+            className="text-[13px] font-medium text-[#09090B] transition-colors hover:text-[#2563EB]"
+          >
+            {isAuthenticated ? 'Account' : 'Log in'}
           </Link>
           <button
             type="button"
@@ -169,7 +177,14 @@ export function SiteHeader() {
                   {item.label}
                 </Link>
               ))}
-              <div className="mt-2 border-t border-[#E4E4E7] pt-3">
+              <div className="mt-2 flex flex-col gap-2 border-t border-[#E4E4E7] pt-3">
+                <Link
+                  to={isAuthenticated ? '/dashboard' : '/login'}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex h-11 w-full items-center justify-center rounded-full border border-[#E4E4E7] bg-white text-xs font-medium text-[#09090B]"
+                >
+                  {isAuthenticated ? 'Account' : 'Log in'}
+                </Link>
                 <button
                   type="button"
                   onClick={handleExplore}

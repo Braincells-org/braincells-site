@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Toaster } from 'sonner';
 import { AppProvider, useApp } from '@/contexts/AppContext';
+import LatticeLoader from '@/components/reactbits/LatticeLoader';
 import { SmoothScrollProvider } from '@/components/SmoothScrollProvider';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -27,8 +28,20 @@ function PublicLayout() {
 }
 
 function RequireAuth() {
-  const { isAuthenticated } = useApp();
-  return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />;
+  const { isAuthenticated, authLoading } = useApp();
+  const location = useLocation();
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA]">
+        <LatticeLoader label="Checking session…" showTimer={false} color="#2563EB" />
+      </div>
+    );
+  }
+  return isAuthenticated ? (
+    <Outlet />
+  ) : (
+    <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />
+  );
 }
 
 function AppRoutes() {

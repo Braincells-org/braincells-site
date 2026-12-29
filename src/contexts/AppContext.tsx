@@ -35,6 +35,9 @@ export interface SupportTicket {
 
 interface AppState {
   isAuthenticated: boolean;
+  authLoading: boolean;
+  passwordRecovery: boolean;
+  clearPasswordRecovery: () => void;
   profile: UserProfile;
   reducedMotion: boolean;
   setReducedMotion: (v: boolean) => void;
@@ -52,7 +55,7 @@ interface AppState {
   toggleMfa: (v: boolean) => void;
   cmdOpen: boolean;
   setCmdOpen: (v: boolean) => void;
-  signOut: () => void;
+  signOut: () => Promise<void>;
   createApiKey: (label: string, scopes: string[]) => { plaintext?: string; error?: string };
   revokeApiKey: (id: string) => void;
   createTicket: (subject: string, category: string, message: string) => void;
@@ -67,21 +70,25 @@ interface AppState {
   setGstin: (v: string) => void;
 }
 
+const DEFAULT_PROFILE: UserProfile = {
+  id: '',
+  email: '',
+  handle: 'member',
+  displayName: 'BrainCells Member',
+  roleTitle: 'Builder',
+  bio: '',
+  badges: [],
+  planTier: 'free',
+  deletionRequestedAt: null,
+};
+
 const AppContext = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [profile, setProfile] = useState<UserProfile>({
-    id: '',
-    email: '',
-    handle: 'member',
-    displayName: 'BrainCells Member',
-    roleTitle: 'Builder',
-    bio: '',
-    badges: [],
-    planTier: 'free',
-    deletionRequestedAt: null,
-  });
+  const [authLoading, setAuthLoading] = useState(isSupabaseConfigured);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
+  const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [accentColor, setAccentColor] = useState('#2563EB');
   const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
@@ -95,32 +102,87 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [auditLogs, setAuditLogs] = useState<{ id: string; action: string; target: string; time: string }[]>([]);
   const [sessions, setSessions] = useState<{ id: string; device: string; current: boolean; seen: string }[]>([]);
 
+  const hydrateUser = useCallback(async (userId: string, email: string) => {
+    setIsAuthenticated(true);
+    setProfile((p) => ({ ...p, id: userId, email }));
+    setSessions([{ id: 'current', device: 'Current browser session', current: true, seen: 'Active now' }]);
+
+    if (!supabase) return;
+    const [{ data: prof }, { data: prefs }] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('id, handle, display_name, role_title, bio, badges, plan_tier, deletion_requested_at')
+        .eq('id', userId)
+        .maybeSingle(),
+      supabase
+        .from('user_preferences')
+        .select('reduced_motion, accent_color, density, currency')
+        .eq('user_id', userId)
+        .maybeSingle(),
+    ]);
+
+    if (prof) {
+      setProfile({
+        id: prof.id,
+        email,
+        handle: prof.handle ?? 'member',
+        displayName: prof.display_name ?? email.split('@')[0] ?? 'BrainCells Member',
+        roleTitle: prof.role_title ?? 'Builder',
+        bio: prof.bio ?? '',
+        badges: Array.isArray(prof.badges) ? prof.badges : [],
+        planTier: (prof.plan_tier as PlanTier) ?? 'free',
+        deletionRequestedAt: prof.deletion_requested_at ?? null,
+      });
+    }
+    if (prefs) {
+      if (typeof prefs.reduced_motion === 'boolean') setReducedMotion(prefs.reduced_motion);
+      if (typeof prefs.accent_color === 'string') setAccentColor(prefs.accent_color);
+      if (prefs.density === 'comfortable' || prefs.density === 'compact') setDensity(prefs.density);
+      if (prefs.currency === 'INR' || prefs.currency === 'USD') setCurrency(prefs.currency);
+    }
+  }, []);
+
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!isSupabaseConfigured || !supabase) {
+      setAuthLoading(false);
+      return;
+    }
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!active || !data.session?.user) return;
-      const u = data.session.user;
-      setIsAuthenticated(true);
-      setProfile((p) => ({ ...p, id: u.id, email: u.email ?? '' }));
-      setSessions([{ id: 'current', device: 'Current browser session', current: true, seen: 'Active now' }]);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+
+    supabase.auth
+      .getSession()
+      .then(async ({ data }) => {
+        if (!active) return;
+        const u = data.session?.user;
+        if (u) {
+          await hydrateUser(u.id, u.email ?? '');
+        }
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
+      if (event === 'PASSWORD_RECOVERY') {
+        setPasswordRecovery(true);
+      }
       if (session?.user) {
-        setIsAuthenticated(true);
-        setProfile((p) => ({ ...p, id: session.user.id, email: session.user.email ?? '' }));
-        setSessions([{ id: 'current', device: 'Current browser session', current: true, seen: 'Active now' }]);
+        void hydrateUser(session.user.id, session.user.email ?? '');
       } else {
         setIsAuthenticated(false);
+        setProfile(DEFAULT_PROFILE);
         setSessions([]);
+        setPasswordRecovery(false);
       }
+      setAuthLoading(false);
     });
+
     return () => {
       active = false;
       sub.subscription.unsubscribe();
     };
-  }, []);
+  }, [hydrateUser]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -137,9 +199,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setAuditLogs((p) => [{ id: `a_${Date.now()}`, action, target, time: new Date().toISOString() }, ...p]);
   }, []);
 
-  const signOut = () => {
+  const signOut = async () => {
+    if (isSupabaseConfigured && supabase) {
+      await supabase.auth.signOut().catch(() => {});
+    }
     setIsAuthenticated(false);
-    if (isSupabaseConfigured && supabase) supabase.auth.signOut().catch(() => {});
+    setProfile(DEFAULT_PROFILE);
+    setSessions([]);
+    setPasswordRecovery(false);
+  };
+
+  const updateProfile = (patch: Partial<UserProfile>) => {
+    setProfile((p) => ({ ...p, ...patch }));
+    if (isSupabaseConfigured && supabase && profile.id) {
+      const dbPatch: Record<string, string> = {};
+      if (typeof patch.displayName === 'string') dbPatch.display_name = patch.displayName.trim();
+      if (typeof patch.handle === 'string') dbPatch.handle = patch.handle.trim().toLowerCase();
+      if (typeof patch.bio === 'string') dbPatch.bio = patch.bio;
+      if (typeof patch.roleTitle === 'string') dbPatch.role_title = patch.roleTitle.trim();
+      if (Object.keys(dbPatch).length > 0) {
+        supabase.from('profiles').update(dbPatch).eq('id', profile.id).then(() => {});
+      }
+    }
   };
 
   const createApiKey = (label: string, scopes: string[]) => {
@@ -171,6 +252,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       { id: `TCK-${p.length + 1}`, subject, category, message, status: 'open', createdAt: new Date().toISOString() },
       ...p,
     ]);
+    if (isSupabaseConfigured && supabase && profile.id) {
+      supabase
+        .from('support_tickets')
+        .insert({ user_id: profile.id, subject, category, message })
+        .then(() => {});
+    }
     log('support.ticket', subject);
   };
 
@@ -181,16 +268,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider
       value={{
-        isAuthenticated, profile, reducedMotion, setReducedMotion, accentColor, setAccentColor,
-        density, setDensity, currency, setCurrency, activeWorkspace, setActiveWorkspace,
-        apiKeys, tickets, mfaEnabled, toggleMfa: (v) => { setMfaEnabled(v); log(v ? 'mfa.enabled' : 'mfa.disabled', 'TOTP'); },
-        cmdOpen, setCmdOpen, signOut,
-        createApiKey, revokeApiKey, createTicket, rateTicket,
-        updateProfile: (patch) => setProfile((p) => ({ ...p, ...patch })),
+        isAuthenticated,
+        authLoading,
+        passwordRecovery,
+        clearPasswordRecovery: () => setPasswordRecovery(false),
+        profile,
+        reducedMotion,
+        setReducedMotion,
+        accentColor,
+        setAccentColor,
+        density,
+        setDensity,
+        currency,
+        setCurrency,
+        activeWorkspace,
+        setActiveWorkspace,
+        apiKeys,
+        tickets,
+        mfaEnabled,
+        toggleMfa: (v) => { setMfaEnabled(v); log(v ? 'mfa.enabled' : 'mfa.disabled', 'TOTP'); },
+        cmdOpen,
+        setCmdOpen,
+        signOut,
+        createApiKey,
+        revokeApiKey,
+        createTicket,
+        rateTicket,
+        updateProfile,
         requestDelete: () => setProfile((p) => ({ ...p, deletionRequestedAt: new Date().toISOString() })),
         cancelDelete: () => setProfile((p) => ({ ...p, deletionRequestedAt: null })),
-        auditLogs, sessions, revokeOtherSessions: () => { setSessions((s) => s.filter((x) => x.current)); log('sessions.revoked', 'others'); },
-        gstin, setGstin,
+        auditLogs,
+        sessions,
+        revokeOtherSessions: () => { setSessions((s) => s.filter((x) => x.current)); log('sessions.revoked', 'others'); },
+        gstin,
+        setGstin,
       }}
     >
       {children}
