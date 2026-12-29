@@ -104,7 +104,7 @@ export const TEAM_ROSTER: TeamMember[] = [
     role: 'CEO & Founder',
     monogram: 'PV',
     portfolioUrl: 'https://prakharverma.pages.dev/',
-    avatarUrl: '/team/prakhar.jpg',
+    avatarUrl: '/team/prakhar.jpg?v=2',
     expertise: 'Platform architecture, Kestrel-126M training runs, and Cliance engineering.',
   },
   {
