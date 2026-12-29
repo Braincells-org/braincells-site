@@ -20,6 +20,7 @@ const FOOTER_COLUMNS = [
   {
     title: 'Lab',
     links: [
+      ['Courses', '/courses'],
       ['Research', '/research'],
       ['Docs', '/docs'],
       ['About', '/about'],

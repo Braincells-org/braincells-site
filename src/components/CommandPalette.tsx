@@ -59,6 +59,7 @@ export function CommandPalette() {
             </Command.Group>
             <Command.Group heading="Platform">
               {[
+                ['Courses', '/courses', BookOpen],
                 ['Pricing', '/pricing', CreditCard],
                 ['Research', '/research', BookOpen],
                 ['Docs', '/docs', FileText],
