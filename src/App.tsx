@@ -13,7 +13,7 @@ import { PricingPage } from '@/pages/PricingPage';
 import { CheckoutPage, CheckoutStatusPage } from '@/pages/CheckoutPage';
 import { ProductsIndexPage, ProductDetailPage } from '@/pages/ProductsPage';
 import { AboutPage, BrandPage, ContactPage, DocsPage, LegalPage, NotFoundPage, ResearchPage, SimplePage, StatusPage, SupportPage } from '@/pages/TrustPages';
-import { LoginPage, ResetPasswordPage, SignupPage } from '@/pages/AuthPages';
+import { LoginPage, ResetPasswordPage, SignupPage, VerifyPage } from '@/pages/AuthPages';
 import { PublicOrgPage, PublicProfilePage } from '@/pages/PublicProfilePage';
 import { DashboardBillingPage, DashboardDeveloperPage, DashboardOverviewPage, DashboardPreferencesPage, DashboardProfilePage, DashboardSecurityPage, DashboardSupportPage, DashboardTeamPage } from '@/pages/DashboardPages';
 
@@ -78,6 +78,7 @@ function AppRoutes() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/signup" element={<SignupPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/verifypage" element={<VerifyPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
               <Route element={<RequireAuth />}>

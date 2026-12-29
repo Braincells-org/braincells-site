@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, Lock } from 'lucide-react';
 import { BrainCellsLogo } from '@/components/BrandLogo';
+import CodeSlots, { type CodeSlotsStatus } from '@/components/reactbits/CodeSlots';
+import LatticeLoader from '@/components/reactbits/LatticeLoader';
 import { Input, Label } from '@/components/ui/primitives';
 import { useApp } from '@/contexts/AppContext';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
@@ -140,7 +142,7 @@ export function LoginPage() {
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email: unconfirmedEmail,
-      options: { emailRedirectTo: `${window.location.origin}/login` },
+      options: { emailRedirectTo: `${window.location.origin}/verifypage` },
     });
     if (error) {
       setServerError(mapAuthError(error.message));
@@ -305,7 +307,7 @@ export function SignupPage() {
       email: values.email.trim(),
       password: values.password,
       options: {
-        emailRedirectTo: `${window.location.origin}/login`,
+        emailRedirectTo: `${window.location.origin}/verifypage`,
         data: {
           display_name: values.display_name.trim(),
           handle: values.handle.trim().toLowerCase(),
@@ -324,7 +326,7 @@ export function SignupPage() {
       return;
     }
 
-    setPendingEmail(values.email.trim());
+    navigate(`/verifypage?email=${encodeURIComponent(values.email.trim())}`, { replace: true });
   };
 
   if (pendingEmail) {
@@ -640,6 +642,320 @@ export function ResetPasswordPage() {
           </button>
         </form>
       )}
+    </AuthCardShell>
+  );
+}
+
+export function VerifyPage() {
+  const { isAuthenticated, authLoading, profile } = useApp();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const initialEmail = searchParams.get('email')?.trim() ?? profile.email ?? '';
+  const tokenHash = searchParams.get('token_hash')?.trim() ?? '';
+  const otpType = searchParams.get('type')?.trim() ?? '';
+  const pkceCode = searchParams.get('code')?.trim() ?? '';
+
+  const [email, setEmail] = useState(initialEmail);
+  const [otp, setOtp] = useState('');
+  const [slotStatus, setSlotStatus] = useState<CodeSlotsStatus>('idle');
+  const [phase, setPhase] = useState<'form' | 'verifying' | 'verified' | 'error'>(
+    tokenHash || pkceCode ? 'verifying' : 'form'
+  );
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = window.setTimeout(() => setCooldown((n) => n - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [cooldown]);
+
+  // Handle confirmation links (?token_hash=...&type=... or PKCE ?code=...)
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+
+    const hash = window.location.hash;
+    if (hash.includes('error_description=')) {
+      const params = new URLSearchParams(hash.replace(/^#/, ''));
+      const desc = params.get('error_description');
+      setErrorMsg(
+        desc ? decodeURIComponent(desc.replace(/\+/g, ' ')) : 'Verification link is invalid or expired.'
+      );
+      setPhase('error');
+      return;
+    }
+
+    if (
+      tokenHash &&
+      (otpType === 'signup' || otpType === 'email' || otpType === 'recovery' || otpType === 'invite')
+    ) {
+      let active = true;
+      setPhase('verifying');
+      supabase.auth
+        .verifyOtp({
+          token_hash: tokenHash,
+          type: otpType,
+        })
+        .then(({ error }) => {
+          if (!active) return;
+          if (error) {
+            setErrorMsg(mapAuthError(error.message));
+            setPhase('error');
+            return;
+          }
+          if (otpType === 'recovery') {
+            navigate('/reset-password', { replace: true });
+            return;
+          }
+          setPhase('verified');
+        });
+      return () => {
+        active = false;
+      };
+    }
+
+    if (pkceCode) {
+      let active = true;
+      setPhase('verifying');
+      supabase.auth.exchangeCodeForSession(pkceCode).then(({ error }) => {
+        if (!active) return;
+        if (error) {
+          supabase?.auth.getSession().then(({ data }) => {
+            if (!active) return;
+            if (data.session) {
+              setPhase('verified');
+            } else {
+              setErrorMsg(mapAuthError(error.message));
+              setPhase('error');
+            }
+          });
+          return;
+        }
+        setPhase('verified');
+      });
+      return () => {
+        active = false;
+      };
+    }
+  }, [tokenHash, otpType, pkceCode, navigate]);
+
+  // If Supabase auto-parsed #access_token into a session on callback
+  useEffect(() => {
+    if (
+      phase === 'form' &&
+      !authLoading &&
+      isAuthenticated &&
+      window.location.hash.includes('access_token=')
+    ) {
+      setPhase('verified');
+    }
+  }, [phase, authLoading, isAuthenticated]);
+
+  const handleVerifyCode = async (code: string) => {
+    setErrorMsg(null);
+    setInfoMsg(null);
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErrorMsg('Enter the email address you signed up with first.');
+      setSlotStatus('error');
+      return;
+    }
+    if (!isSupabaseConfigured || !supabase) {
+      setErrorMsg('Authentication backend is not configured on this deployment.');
+      setSlotStatus('error');
+      return;
+    }
+
+    setPhase('verifying');
+    const { error } = await supabase.auth.verifyOtp({
+      email: cleanEmail,
+      token: code,
+      type: 'email',
+    });
+
+    if (error) {
+      setSlotStatus('error');
+      setErrorMsg(mapAuthError(error.message));
+      setPhase('form');
+      return;
+    }
+
+    setSlotStatus('success');
+    setPhase('verified');
+  };
+
+  const handleResend = async () => {
+    setErrorMsg(null);
+    setInfoMsg(null);
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErrorMsg('Enter a valid email address to resend the verification email.');
+      return;
+    }
+    if (!isSupabaseConfigured || !supabase) {
+      setErrorMsg('Authentication backend is not configured on this deployment.');
+      return;
+    }
+
+    setResending(true);
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: cleanEmail,
+      options: { emailRedirectTo: `${window.location.origin}/verifypage` },
+    });
+    setResending(false);
+
+    if (error) {
+      setErrorMsg(mapAuthError(error.message));
+      return;
+    }
+
+    setCooldown(60);
+    setInfoMsg(`Verification email resent to ${cleanEmail}.`);
+  };
+
+  if (phase === 'verifying') {
+    return (
+      <AuthCardShell
+        title="Verifying your email"
+        subtitle="Checking your confirmation token with BrainCells ID."
+        footer={
+          <Link to="/login" className="text-[#2563EB] hover:underline">
+            Back to sign in
+          </Link>
+        }
+      >
+        <div className="flex flex-col items-center py-6">
+          <LatticeLoader label="Verifying…" showTimer={false} color="#2563EB" />
+        </div>
+      </AuthCardShell>
+    );
+  }
+
+  if (phase === 'verified') {
+    return (
+      <AuthCardShell
+        title="Email verified"
+        subtitle="Your BrainCells ID is confirmed and ready to use."
+        footer={
+          <Link to="/" className="text-[#52525B] hover:text-[#09090B] hover:underline">
+            Return home
+          </Link>
+        }
+      >
+        <div className="flex flex-col items-center space-y-5 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#059669]/12 text-[#059669]">
+            <CheckCircle2 className="h-6 w-6" />
+          </span>
+          <p className="text-xs leading-relaxed text-[#52525B]">
+            Verification completed via Supabase Auth. You can continue straight to your account.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate(isAuthenticated ? '/dashboard' : '/login', { replace: true })}
+            className="flex h-11 w-full items-center justify-center rounded-full bg-[#09090B] text-sm font-medium text-white transition-all hover:bg-[#18181B] active:scale-[0.98]"
+          >
+            {isAuthenticated ? 'Continue to dashboard' : 'Continue to sign in'}
+          </button>
+        </div>
+      </AuthCardShell>
+    );
+  }
+
+  return (
+    <AuthCardShell
+      title={phase === 'error' ? 'Verification failed' : 'Verify your email'}
+      subtitle="Click the confirmation link in your inbox, or enter your 6-digit code below."
+      footer={
+        <span>
+          Already verified?{' '}
+          <Link to="/login" className="font-medium text-[#2563EB] hover:underline">
+            Sign in
+          </Link>
+        </span>
+      }
+    >
+      <div className="space-y-5">
+        {errorMsg && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-[12px] border border-[#DC2626]/30 bg-[#DC2626]/6 p-3 text-xs leading-relaxed text-[#991B1B]"
+          >
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#DC2626]" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {infoMsg && (
+          <div className="flex items-start gap-2 rounded-[12px] border border-[#059669]/30 bg-[#059669]/8 p-3 text-xs text-[#065F46]">
+            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#059669]" />
+            <span>{infoMsg}</span>
+          </div>
+        )}
+
+        <div className="space-y-1.5">
+          <Label htmlFor="verify-email">Email address</Label>
+          <Input
+            id="verify-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@company.com"
+          />
+        </div>
+
+        <div className="flex flex-col items-center gap-2">
+          <p className="w-full text-left text-xs font-medium text-[#09090B]">
+            6-digit verification code
+          </p>
+          <CodeSlots
+            length={6}
+            value={otp}
+            onChange={(val) => {
+              setOtp(val);
+              if (slotStatus !== 'idle') setSlotStatus('idle');
+            }}
+            onComplete={(code) => void handleVerifyCode(code)}
+            status={slotStatus}
+            disabled={!isSupabaseConfigured}
+            accentColor="#2563EB"
+            slotColor="#FAFAFA"
+            inkColor="#09090B"
+            dangerColor="#DC2626"
+            slotSize={42}
+            gap={8}
+            ariaLabel="6-digit email verification code"
+          />
+          <p className="mt-1 text-center text-[11px] text-[#71717A]">
+            If your email contains a confirmation link instead of a code, just click it to verify automatically.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={otp.length !== 6 || !isSupabaseConfigured}
+          onClick={() => void handleVerifyCode(otp)}
+          className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#09090B] text-sm font-medium text-white transition-all hover:bg-[#18181B] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#D4D4D8] disabled:text-[#52525B]"
+        >
+          Verify email
+        </button>
+
+        <button
+          type="button"
+          disabled={resending || cooldown > 0 || !isSupabaseConfigured}
+          onClick={() => void handleResend()}
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[#E4E4E7] bg-white text-xs font-medium text-[#09090B] transition-colors hover:bg-[#FAFAFA] disabled:cursor-not-allowed disabled:text-[#A1A1AA]"
+        >
+          {resending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+          <span>
+            {cooldown > 0 ? `Resend available in ${cooldown}s` : 'Resend verification email'}
+          </span>
+        </button>
+      </div>
     </AuthCardShell>
   );
 }
