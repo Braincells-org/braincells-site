@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Command } from 'cmdk';
 import {
+  Award,
   BookOpen,
   CreditCard,
   FileText,
@@ -12,6 +13,7 @@ import {
   Palette,
   Search,
   Shield,
+  ShieldCheck,
 } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useApp } from '@/contexts/AppContext';
@@ -60,6 +62,8 @@ export function CommandPalette() {
             <Command.Group heading="Platform">
               {[
                 ['Courses', '/courses', BookOpen],
+                ['Certificates', '/certificates', Award],
+                ['Verify Certificate', '/verify-certificate', ShieldCheck],
                 ['Pricing', '/pricing', CreditCard],
                 ['Research', '/research', BookOpen],
                 ['Docs', '/docs', FileText],

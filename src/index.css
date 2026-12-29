@@ -120,3 +120,30 @@
     animation: none !important;
   }
 }
+
+/* Certificate Print Layout (outputs only the crisp landscape certificate + verification URL) */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  header,
+  footer,
+  .bc-no-print,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  body,
+  main {
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .bc-certificate-print-wrap {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

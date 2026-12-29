@@ -21,6 +21,8 @@ const FOOTER_COLUMNS = [
     title: 'Lab',
     links: [
       ['Courses', '/courses'],
+      ['Certificates', '/certificates'],
+      ['Verify Credential', '/verify-certificate'],
       ['Research', '/research'],
       ['Docs', '/docs'],
       ['About', '/about'],

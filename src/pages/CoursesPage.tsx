@@ -5,16 +5,20 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Award,
   BookOpen,
   Check,
   CheckCircle2,
   ChevronRight,
   Circle,
+  Clock,
   Copy,
   Loader2,
   Lock,
   Save,
+  ShieldCheck,
 } from 'lucide-react';
+import { Cluster01Workspace } from '@/components/Cluster01Workspace';
 import { LocalSubNav } from '@/components/LocalSubNav';
 import { Badge, Textarea } from '@/components/ui/primitives';
 import { APPLE_SPRING } from '@/components/SmoothScrollProvider';
@@ -79,8 +83,24 @@ export function CoursesPage() {
               Learn how BrainCells builds.
             </h1>
             <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-[#52525B]">
-              Practical engineering guides covering Kestrel-126M, Postgres Row-Level Security, and production payment verification.
+              Practical engineering guides covering Kestrel-126M, Postgres Row-Level Security, production checkout verification, and shipping your own portfolio.
             </p>
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <Link
+                to="/certificates"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-4 text-xs font-medium text-[#09090B] transition-colors hover:bg-[#FAFAFA]"
+              >
+                <Award className="h-3.5 w-3.5 text-[#09090B]" />
+                Certificate Generator
+              </Link>
+              <Link
+                to="/verify-certificate"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-4 text-xs font-medium text-[#52525B] transition-colors hover:bg-[#FAFAFA] hover:text-[#09090B]"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-[#059669]" />
+                Verify a certificate
+              </Link>
+            </div>
           </div>
 
           {!authLoading && isAuthenticated ? (
@@ -121,7 +141,7 @@ export function CoursesPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6 md:pb-32">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {COURSES.map((course) => {
             const doneMap = progress[course.slug] ?? {};
             const doneCount = course.lessons.filter((l) => doneMap[l.slug]).length;
@@ -142,7 +162,13 @@ export function CoursesPage() {
                       >
                         {course.eyebrow}
                       </span>
-                      <Badge>{course.level}</Badge>
+                      <div className="flex items-center gap-1.5">
+                        <Badge className="inline-flex items-center gap-1 font-mono text-[10px]">
+                          <Clock className="h-2.5 w-2.5" />
+                          {course.duration}
+                        </Badge>
+                        <Badge>{course.level}</Badge>
+                      </div>
                     </div>
                     <h2 className="mt-4 font-display text-xl font-semibold tracking-[-0.025em] text-[#09090B]">
                       {course.title}
@@ -193,6 +219,17 @@ export function CoursesPage() {
 }
 
 export function CourseDetailPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const course = COURSES.find((c) => c.slug === slug);
+
+  if (course?.isStudioCluster) {
+    return <Cluster01Workspace />;
+  }
+
+  return <StandardCourseDetailPage />;
+}
+
+function StandardCourseDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isAuthenticated, profile } = useApp();
@@ -502,9 +539,15 @@ export function CourseDetailPage() {
         {/* Active Lesson Content */}
         <article className="min-w-0 space-y-8 lg:col-span-8">
           <header>
-            <p className="bc-eyebrow" style={{ color: course.accent }}>
-              Lesson 0{lessonIndex + 1} · {course.title}
-            </p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <p className="bc-eyebrow" style={{ color: course.accent }}>
+                Lesson 0{lessonIndex + 1} · {course.title}
+              </p>
+              <Badge className="inline-flex items-center gap-1 font-mono text-[10px]">
+                <Clock className="h-2.5 w-2.5" />
+                {course.duration}
+              </Badge>
+            </div>
             <h1 className="mt-3 font-display text-[clamp(1.75rem,4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-[#09090B]">
               {activeLesson.title}
             </h1>
@@ -631,6 +674,21 @@ export function CourseDetailPage() {
                 )}
               </div>
             </div>
+
+            {isAuthenticated && doneCount >= course.lessons.length && (
+              <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-[14px] border border-[#059669]/30 bg-[#059669]/6 p-4 sm:flex-row sm:items-center">
+                <div className="flex items-center gap-2.5 text-xs text-[#09090B]">
+                  <Award className="h-4 w-4 shrink-0 text-[#059669]" />
+                  <span>All {course.lessons.length} lessons complete. Your verified certificate is ready.</span>
+                </div>
+                <Link
+                  to="/certificates"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#09090B] px-4 text-xs font-medium text-white hover:bg-[#18181B]"
+                >
+                  Generate certificate
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Personal Lesson Notes (Saved to Supabase) */}

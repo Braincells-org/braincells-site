@@ -15,8 +15,10 @@ export interface Course {
   eyebrow: string;
   title: string;
   description: string;
+  duration: string;
   level: 'Beginner' | 'Intermediate' | 'Advanced';
   accent: string;
+  isStudioCluster?: boolean;
   lessons: CourseLesson[];
 }
 
@@ -27,6 +29,7 @@ export const COURSES: Course[] = [
     title: 'Inside Kestrel-126M',
     description:
       'Walk through the architecture of our ~126M-parameter decoder-only Transformer built from scratch in PyTorch.',
+    duration: '15 min',
     level: 'Intermediate',
     accent: '#2563EB',
     lessons: [
@@ -131,6 +134,7 @@ export const COURSES: Course[] = [
     title: 'Multi-Tenant Entitlements with Postgres RLS',
     description:
       'Enforce plan tiers, profile ownership, and zero-trust data access directly inside PostgreSQL instead of trusting frontend checks.',
+    duration: '15 min',
     level: 'Intermediate',
     accent: '#059669',
     lessons: [
@@ -219,6 +223,7 @@ $$;`,
     title: 'Production Checkout & Webhook Verification',
     description:
       'Build tamper-resistant Razorpay Standard Checkout flows using integer minor units, constant-time HMAC checks, and idempotent webhooks.',
+    duration: '1 hr 30 min',
     level: 'Advanced',
     accent: '#6366F1',
     lessons: [
@@ -287,6 +292,47 @@ if (!timingSafeEqualHex(expected, cleanSignature)) {
           'Return minimal non-sensitive receipt fields for /checkout/status.',
           'Allowlist Razorpay script, connect, and frame origins explicitly in _headers.',
         ],
+      },
+    ],
+  },
+  {
+    slug: 'build-ship-portfolio',
+    eyebrow: 'BRAINCELLS // CLUSTER 01',
+    title: 'Build and Ship Your Portfolio in Under a Day',
+    description:
+      'Different teams. Different tasks. Same office. Build a clean React + Tailwind v4 portfolio structured like a real studio and deploy it live.',
+    duration: '1 hr 30 min',
+    level: 'Beginner',
+    accent: '#09090B',
+    isStudioCluster: true,
+    lessons: [
+      {
+        slug: '01-reception',
+        title: '01. Reception — Setup & Quick Win',
+        summary: 'Scaffold Vite + React, wire Tailwind CSS v4, and confirm first render.',
+        paragraphs: [],
+        keyTakeaways: [],
+      },
+      {
+        slug: '02-records',
+        title: '02. Records — Data Layer (src/data/profile.js)',
+        summary: 'Separate editable content from layout components in one clean module.',
+        paragraphs: [],
+        keyTakeaways: [],
+      },
+      {
+        slug: '03-design',
+        title: '03. Design — UI Teams (Hero, ProjectCard, Footer)',
+        summary: 'Assemble focused responsive components driven straight from profile.js.',
+        paragraphs: [],
+        keyTakeaways: [],
+      },
+      {
+        slug: '04-shipping',
+        title: '04. Shipping — Go Live (Cloudflare Pages / Vercel)',
+        summary: 'Build cleanly, push to GitHub, and deploy to a live HTTPS URL.',
+        paragraphs: [],
+        keyTakeaways: [],
       },
     ],
   },

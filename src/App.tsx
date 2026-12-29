@@ -12,6 +12,7 @@ import { HomePage } from '@/pages/HomePage';
 import { PricingPage } from '@/pages/PricingPage';
 import { CheckoutPage, CheckoutStatusPage } from '@/pages/CheckoutPage';
 import { CoursesPage, CourseDetailPage } from '@/pages/CoursesPage';
+import { CertificatesPage, VerifyCertificatePage } from '@/pages/CertificatePages';
 import { ProductsIndexPage, ProductDetailPage } from '@/pages/ProductsPage';
 import { AboutPage, BrandPage, ContactPage, DocsPage, LegalPage, NotFoundPage, ResearchPage, SimplePage, StatusPage, SupportPage } from '@/pages/TrustPages';
 import { LoginPage, ResetPasswordPage, SignupPage, VerifyPage } from '@/pages/AuthPages';
@@ -65,6 +66,9 @@ function AppRoutes() {
                 <Route path="/research" element={<ResearchPage />} />
                 <Route path="/courses" element={<CoursesPage />} />
                 <Route path="/courses/:slug" element={<CourseDetailPage />} />
+                <Route path="/certificates" element={<CertificatesPage />} />
+                <Route path="/verify-certificate" element={<VerifyCertificatePage />} />
+                <Route path="/verify-certificate/:code" element={<VerifyCertificatePage />} />
                 <Route path="/docs" element={<DocsPage />} />
                 <Route path="/status" element={<StatusPage />} />
                 <Route path="/support" element={<SupportPage />} />
